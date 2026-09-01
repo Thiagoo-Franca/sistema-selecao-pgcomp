@@ -5,85 +5,15 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1746793871612,
-      "tag": "0000_small_polaris",
+      "when": 1788267786280,
+      "tag": "0000_smiling_wither",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1748914583837,
-      "tag": "0001_seed-db",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1752098899351,
-      "tag": "0002_good_gamora",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1752152736174,
-      "tag": "0003_student-course-unique-constraint",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1752172712757,
-      "tag": "0004_flaky_nuke",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1752539645959,
-      "tag": "0005_bouncy_fenris",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1753588228035,
-      "tag": "0006_volatile_black_widow",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1760397512211,
-      "tag": "0007_wild_clint_barton",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "7",
-      "when": 1760399998279,
-      "tag": "0008_fat_wolverine",
-      "breakpoints": true
-    },
-    {
-      "idx": 9,
-      "version": "7",
-      "when": 1760404707709,
-      "tag": "0009_sparkling_betty_ross",
-      "breakpoints": true
-    },
-    {
-      "idx": 10,
-      "version": "7",
-      "when": 1779239144400,
-      "tag": "0010_true_speedball",
-      "breakpoints": true
-    },
-    {
-      "idx": 11,
-      "version": "7",
-      "when": 1788194524510,
-      "tag": "0011_violet_quasimodo",
+      "when": 1788268139691,
+      "tag": "0001_tense_gauntlet",
       "breakpoints": true
     }
   ]

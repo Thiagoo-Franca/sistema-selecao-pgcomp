@@ -11,7 +11,7 @@ interface DeclaracaoOrientacaoPDFProps {
 }
 
 export function DeclaracaoOrientacaoPDF({ bancaInfo, orientadorId }: DeclaracaoOrientacaoPDFProps) {
-  const { curso, membros } = bancaInfo
+  const { membros } = bancaInfo
   const orientador = membros.find(
     (m) => m.id === orientadorId && (m.role === "orientador" || m.role === "coorientador")
   )
@@ -52,12 +52,12 @@ export function DeclaracaoOrientacaoPDF({ bancaInfo, orientadorId }: DeclaracaoO
   return (
     <Document>
       <Page size="A4" style={sharedStyles.page}>
-        <SharedDocumentHeader curso={curso} />
+        <SharedDocumentHeader />
         <Text style={sharedStyles.documentTitle}>DECLARAÇÃO</Text>
         <Text style={sharedStyles.declarationText}>
           Declaro para os devidos fins, que <Text style={sharedStyles.boldText}>{orientador.usuario.nome}</Text> atuou
           como {getRoleText(orientador.role)} do Projeto Final II de{" "}
-          <Text style={sharedStyles.boldText}>{bancaInfo.autor}</Text>, aluno do Curso de {curso.nome} da UFBA,
+          <Text style={sharedStyles.boldText}>{bancaInfo.autor}</Text>, aluno da UFBA,
           intitulado <Text style={sharedStyles.boldText}>"{bancaInfo.tituloTrabalho}"</Text>, cuja defesa ocorreu em{" "}
           <Text style={sharedStyles.boldText}>{defenseDate}</Text>.
         </Text>
@@ -66,7 +66,7 @@ export function DeclaracaoOrientacaoPDF({ bancaInfo, orientadorId }: DeclaracaoO
           <View style={sharedStyles.signatureLine} />
           <Text style={sharedStyles.signatureName}>Nome do Coordenador</Text>
           <Text style={sharedStyles.signatureTitle}>
-            Coordenador do Curso de {curso.nome}
+            Coordenador do Departamento de Computação
             {"\n"}UFBA
           </Text>
         </View>

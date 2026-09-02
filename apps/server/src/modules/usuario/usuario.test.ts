@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm"
 import { testClient } from "hono/testing"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { app } from "../.."
-import { Bancas, Cursos, Users, usuariosBancas } from "../../database/schema"
+import { Bancas, Users, usuariosBancas } from "../../database/schema"
 import { fakeDeps, getFakeDb } from "../../tests/utils"
 import {
   TEST_ADMIN,
@@ -302,7 +302,6 @@ describe("Admin Delete User [USR-001, USR-002, USR-003, USR-004]", async () => {
   afterEach(async () => {
     await db.delete(usuariosBancas)
     await db.delete(Bancas)
-    await db.delete(Cursos)
     await db.delete(Users)
   })
 
@@ -328,11 +327,10 @@ describe("Admin Delete User [USR-001, USR-002, USR-003, USR-004]", async () => {
   it("[USR-002] Admin delete of user with banca references returns 400", async () => {
     const [teacher] = await db.select().from(Users).where(eq(Users.email, "teacher@example.com")).limit(1)
     const [student] = await db.select().from(Users).where(eq(Users.email, "student@example.com")).limit(1)
-    const [curso] = await db.insert(Cursos).values({ nome: "BCC", sigla: "BCC" }).returning()
     await db
       .insert(Bancas)
       .values(
-        getTestBancaData(curso.id, teacher.id, student.id)
+        getTestBancaData(teacher.id, student.id)
 
       )
 
@@ -398,10 +396,9 @@ describe("Admin Delete User [USR-001, USR-002, USR-003, USR-004]", async () => {
     it("[USR-006] Admin sees user associations (orientador and membro)", async () => {
       const [teacher] = await db.select().from(Users).where(eq(Users.email, "teacher@example.com")).limit(1)
       const [student] = await db.select().from(Users).where(eq(Users.email, "student@example.com")).limit(1)
-      const [curso] = await db.insert(Cursos).values({ nome: "BCC", sigla: "BCC" }).returning()
       const [bancaAsOrientador] = await db
         .insert(Bancas)
-        .values(getTestBancaData(curso.id, teacher.id, student.id, { tituloTrabalho: "TCC Orientador", autor: "Aluno A" }))
+        .values(getTestBancaData(teacher.id, student.id, { tituloTrabalho: "TCC Orientador", autor: "Aluno A" }))
         .returning()
       const otherTeacherData = await createTestUserWithPasswordHash({
         ...TEST_TEACHER,
@@ -418,7 +415,7 @@ describe("Admin Delete User [USR-001, USR-002, USR-003, USR-004]", async () => {
       const [otherStudent] = await db.select().from(Users).where(eq(Users.email, "otherstudent@example.com")).limit(1)
       const [bancaAsMembro] = await db
         .insert(Bancas)
-        .values(getTestBancaData(curso.id, otherTeacher.id, otherStudent.id, { tituloTrabalho: "TCC Membro", autor: "Aluno B" }))
+        .values(getTestBancaData(otherTeacher.id, otherStudent.id, { tituloTrabalho: "TCC Membro", autor: "Aluno B" }))
         .returning()
       await db.insert(usuariosBancas).values({
         usuarioId: teacher.id,
@@ -482,10 +479,9 @@ describe("Admin Delete User [USR-001, USR-002, USR-003, USR-004]", async () => {
   it("Admin can cascade delete user with banca references", async () => {
     const [teacher] = await db.select().from(Users).where(eq(Users.email, "teacher@example.com")).limit(1)
     const [student] = await db.select().from(Users).where(eq(Users.email, "student@example.com")).limit(1)
-    const [curso] = await db.insert(Cursos).values({ nome: "CascadeTest", sigla: "CT" }).returning()
     const [banca] = await db
       .insert(Bancas)
-      .values(getTestBancaData(curso.id, teacher.id, student.id))
+      .values(getTestBancaData(teacher.id, student.id))
       .returning()
 
     const res = await client.usuario[":id"].$delete(

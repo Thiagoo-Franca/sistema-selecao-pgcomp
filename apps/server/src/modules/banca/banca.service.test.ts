@@ -43,32 +43,7 @@ describe("BancaService - Sorting Integration", () => {
           const firstBanca = result.data.bancasWithMembros[0]
           expect(firstBanca.orientador).toBeDefined()
           expect(firstBanca.orientador.nome).toBeDefined()
-          expect(firstBanca.curso).toBeDefined()
           expect(firstBanca.membros).toBeDefined()
-        }
-      }
-    })
-
-    it("should return successful result with sorting by curso", async () => {
-      const result = await getUpcomingBancasVisible(
-        context,
-        "curso",
-        "desc",
-        1,
-        10,
-        undefined
-      )
-
-      expect(result.ok).toBe(true)
-      if (result.ok) {
-        expect(result.data.bancasWithMembros).toBeDefined()
-        expect(result.data.meta).toBeDefined()
-
-        // If there are results, verify curso relation is loaded
-        if (result.data.bancasWithMembros.length > 0) {
-          const firstBanca = result.data.bancasWithMembros[0]
-          expect(firstBanca.curso).toBeDefined()
-          expect(firstBanca.curso.nome).toBeDefined()
         }
       }
     })
@@ -130,28 +105,11 @@ describe("BancaService - Sorting Integration", () => {
         if (result.data.bancasWithMembros.length > 0) {
           const firstBanca = result.data.bancasWithMembros[0]
           expect(firstBanca.orientador).toBeDefined()
-          expect(firstBanca.curso).toBeDefined()
           expect(firstBanca.membros).toBeDefined()
         }
       }
     })
 
-    it("should return successful result with sorting by curso", async () => {
-      const result = await getPastBancasVisible(
-        context,
-        "curso",
-        "desc",
-        1,
-        10,
-        undefined
-      )
-
-      expect(result.ok).toBe(true)
-      if (result.ok) {
-        expect(result.data.bancasWithMembros).toBeDefined()
-        expect(result.data.meta).toBeDefined()
-      }
-    })
   })
 
   describe("getBancasByOrientador", () => {
@@ -177,38 +135,17 @@ describe("BancaService - Sorting Integration", () => {
         if (result.data.past.length > 0) {
           const firstPastBanca = result.data.past[0]
           expect(firstPastBanca.orientador).toBeDefined()
-          expect(firstPastBanca.curso).toBeDefined()
           expect(firstPastBanca.membros).toBeDefined()
         }
 
         if (result.data.upcoming.length > 0) {
           const firstUpcomingBanca = result.data.upcoming[0]
           expect(firstUpcomingBanca.orientador).toBeDefined()
-          expect(firstUpcomingBanca.curso).toBeDefined()
           expect(firstUpcomingBanca.membros).toBeDefined()
         }
       }
     })
 
-    it("should return successful result with sorting by curso", async () => {
-      const result = await getBancasByOrientador(
-        context,
-        1,
-        "curso",
-        "desc",
-        1,
-        5,
-        "search test"
-      )
-
-      expect(result.ok).toBe(true)
-      if (result.ok) {
-        expect(result.data.past).toBeDefined()
-        expect(result.data.upcoming).toBeDefined()
-        expect(result.data.meta).toBeDefined()
-        expect(result.data.meta.limit).toBe(5)
-      }
-    })
 
     it("should handle non-existent orientador gracefully", async () => {
       const result = await getBancasByOrientador(

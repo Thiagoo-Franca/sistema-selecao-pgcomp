@@ -32,7 +32,6 @@ export const updateBancaSchema = z.object({
   periodoAcademico: z.string().optional(),
   alunoId: z.number().min(1, "Discente é obrigatório"),
   orientadorId: z.number().min(1, "Orientador é obrigatório"),
-  cursoId: z.number().min(1, "Curso é obrigatório"),
   membros: z.array(z.object({ id: z.string().min(1, "Avaliador é obrigatório") })),
 })
 

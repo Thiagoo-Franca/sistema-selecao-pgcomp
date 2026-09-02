@@ -11,7 +11,7 @@ interface DeclaracaoParticipacaoPDFProps {
 }
 
 export function DeclaracaoParticipacaoPDF({ bancaInfo, membroId }: DeclaracaoParticipacaoPDFProps) {
-  const { curso, membros } = bancaInfo
+  const { membros } = bancaInfo
   const membro = membros.find((m) => m.id === membroId)
 
   const defenseDate = new Date(bancaInfo.dataRealizacao).toLocaleDateString("pt-BR", {
@@ -54,12 +54,12 @@ export function DeclaracaoParticipacaoPDF({ bancaInfo, membroId }: DeclaracaoPar
   return (
     <Document>
       <Page size="A4" style={sharedStyles.page}>
-        <SharedDocumentHeader curso={curso} />
+        <SharedDocumentHeader />
         <Text style={sharedStyles.documentTitle}>DECLARAÇÃO</Text>
         <Text style={sharedStyles.declarationText}>
           Declaro para os devidos fins, que <Text style={sharedStyles.boldText}>{membro.usuario.nome}</Text>, participou
           da banca de defesa do Projeto Final II de <Text style={sharedStyles.boldText}>{bancaInfo.autor}</Text> aluno
-          do Curso de {curso.nome} da UFBA, intitulado{" "}
+          da UFBA, intitulado{" "}
           <Text style={sharedStyles.boldText}>"{bancaInfo.tituloTrabalho}"</Text>, que ocorreu em{" "}
           <Text style={sharedStyles.boldText}>{defenseDate}</Text>, atuando como {getRoleText(membro.role)}.
         </Text>
@@ -68,7 +68,7 @@ export function DeclaracaoParticipacaoPDF({ bancaInfo, membroId }: DeclaracaoPar
           <View style={sharedStyles.signatureLine} />
           <Text style={sharedStyles.signatureName}>Nome do Coordenador</Text>
           <Text style={sharedStyles.signatureTitle}>
-            Coordenador do Curso de {curso.nome}
+            Coordenador do Departamento de Computação
             {"\n"}UFBA
           </Text>
         </View>

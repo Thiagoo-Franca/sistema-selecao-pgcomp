@@ -9,7 +9,6 @@ import { authRoutes } from "./modules/auth/auth.route"
 import { JWT_SECRET } from "./modules/auth/jwt"
 import { bancaRoutes } from "./modules/banca/banca.route"
 import { calendarRoutes } from "./modules/calendar/calendar.route"
-import { cursoRoutes } from "./modules/curso/curso.route"
 import { documentoRoutes } from "./modules/documento/documento.route"
 import { feedbackRoutes } from "./modules/feedback/feedback.route"
 import { featureRequestRoutes } from "./modules/feature-request/feature-request.route"
@@ -31,7 +30,6 @@ export const app = (depsMiddleware: MiddlewareHandler<{ Variables: AppVariables 
     .route("/candidato", candidatoRoutes)
     .route("/banca", bancaRoutes)
     .route("/calendar", calendarRoutes)
-    .route("/cursos", cursoRoutes)
     .route("/documentos", documentoRoutes)
     .route("/feedback", feedbackRoutes)
     .route("/feature-request", featureRequestRoutes)

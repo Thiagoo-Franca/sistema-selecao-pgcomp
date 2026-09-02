@@ -437,7 +437,7 @@ export const changeUserPassword = async (
   }
 }
 
-type UserBancaWithRole = InferResultType<"Bancas", { curso: true; membros: { with: { usuario: true } } }> & {
+type UserBancaWithRole = InferResultType<"Bancas", { membros: { with: { usuario: true } } }> & {
   userRole: "orientador" | "coorientador" | "aluno" | "avaliador"
 }
 
@@ -488,7 +488,6 @@ export const getUserBancas = async (
     const bancas = await dbInstance.query.Bancas.findMany({
       where: whereConditions,
       with: {
-        curso: true,
         membros: {
           with: {
             usuario: true,

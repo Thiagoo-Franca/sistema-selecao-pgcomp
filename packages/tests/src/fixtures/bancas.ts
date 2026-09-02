@@ -10,14 +10,12 @@ export interface TestBancaData {
   dataRealizacao: Date
   local: string
   modalidade: "remoto" | "local"
-  cursoId: number
   orientadorId: number
   visible: boolean
   alunoId: number
 }
 
 export const getTestBancaData = (
-  cursoId: number,
   orientadorId: number,
   alunoId: number,
   overrides: Partial<TestBancaData> = {}
@@ -33,7 +31,6 @@ export const getTestBancaData = (
   dataRealizacao: new Date(new Date().getTime() + 24 * 60 * 60 * 1000),
   local: "Online",
   modalidade: "remoto" as const,
-  cursoId,
   orientadorId,
   visible: true,
   alunoId,
@@ -41,14 +38,12 @@ export const getTestBancaData = (
 })
 
 export const createTestBancaInput = (
-  cursoId: number,
   orientadorId: number,
   alunoId: number,
   overrides: Partial<any> = {}
 ) => ({
   tituloTrabalho: "Nova Banca de TCC",
   palavrasChave: "tcc, novo",
-  cursoId,
   resumo: "Resumo da nova banca",
   alunoId,
   dataRealizacao: new Date(),

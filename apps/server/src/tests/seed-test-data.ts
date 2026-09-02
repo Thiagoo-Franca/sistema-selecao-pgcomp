@@ -1,11 +1,9 @@
 import {
   Bancas,
-  Cursos,
   Users,
   usuariosBancas,
   type Database,
   type InsertBanca,
-  type InsertCurso,
   type InsertUser,
   type InsertUsuarioBanca,
 } from "../database"
@@ -14,23 +12,6 @@ export const seedTestData = async (db: Database) => {
   console.log("🌱 Seeding test data...")
 
   try {
-    // Seed Cursos
-    const cursosData: InsertCurso[] = [
-      {
-        id: 1,
-        nome: "Ciência da Computação",
-        sigla: "BCC",
-      },
-      {
-        id: 2,
-        nome: "Sistemas de Informação",
-        sigla: "BSI",
-      },
-    ]
-
-    await db.insert(Cursos).values(cursosData).onConflictDoNothing()
-    console.log("✅ Cursos seeded")
-
     // Seed Users
     const adminPasswordHash = "$2b$10$Tc0O8gfKK5QQNCEOaZzQ2uFaekULT0N3mWxaZ/aVp0q29zNBYN79S"
     const usersData: InsertUser[] = [
@@ -99,7 +80,6 @@ export const seedTestData = async (db: Database) => {
       // Upcoming bancas
       {
         id: 1,
-        cursoId: 1,
         alunoId: 3,
         orientadorId: 2,
         autor: "Aluno Test",
@@ -118,7 +98,6 @@ export const seedTestData = async (db: Database) => {
       },
       {
         id: 2,
-        cursoId: 1,
         alunoId: 3,
         orientadorId: 2,
         autor: "Aluno Test 2",
@@ -137,7 +116,6 @@ export const seedTestData = async (db: Database) => {
       },
       {
         id: 3,
-        cursoId: 2,
         alunoId: 3,
         orientadorId: 4,
         autor: "Aluno Test 3",
@@ -157,7 +135,6 @@ export const seedTestData = async (db: Database) => {
       // Past bancas
       {
         id: 4,
-        cursoId: 1,
         alunoId: 3,
         orientadorId: 2,
         autor: "Aluno Test 4",
@@ -176,7 +153,6 @@ export const seedTestData = async (db: Database) => {
       },
       {
         id: 5,
-        cursoId: 2,
         alunoId: 3,
         orientadorId: 4,
         autor: "Aluno Test 5",
@@ -221,7 +197,6 @@ export const seedTestData = async (db: Database) => {
     console.log("✅ UsuarioBanca relations seeded")
 
     console.log("✅ Test data seeded successfully!")
-    console.log(`   - ${cursosData.length} cursos`)
     console.log(`   - ${usersData.length} users`)
     console.log(`   - ${bancasData.length} bancas`)
     console.log(`   - ${usuariosBancasData.length} usuario-banca relations`)

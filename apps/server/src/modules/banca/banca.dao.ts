@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gte, ilike, inArray, lt, ne, or, type SQL } from "drizzle-orm"
 import type { Context } from "hono"
 import type { InferResultType } from "../../database"
-import { Bancas, Cursos, Users, usuariosBancas } from "../../database/schema"
+import { Bancas, Users, usuariosBancas } from "../../database/schema"
 import type { AppVariables } from "../../types"
 
 export interface BancaSearchFilters {
@@ -30,11 +30,10 @@ const FIELD_MAP: Record<string, any> = {
   autor: Bancas.autor,
   local: Bancas.local,
   orientador: Users.nome,
-  curso: Cursos.nome,
 }
 
 const SORTABLE_FIELDS = Object.keys(FIELD_MAP)
-const JOIN_FIELDS = ["orientador", "curso"]
+const JOIN_FIELDS = ["orientador"]
 
 export class BancaDAO {
   constructor(private db: Context<{ Variables: AppVariables }>["get"]) {}
@@ -49,7 +48,6 @@ export class BancaDAO {
       ilike(Bancas.tituloTrabalho, `%${searchQuery}%`),
       ilike(Bancas.autor, `%${searchQuery}%`),
       ilike(Users.nome, `%${searchQuery}%`),
-      ilike(Cursos.nome, `%${searchQuery}%`)
     )
   }
 
@@ -145,7 +143,6 @@ export class BancaDAO {
       .select({ count: Bancas.id })
       .from(Bancas)
       .leftJoin(Users, eq(Bancas.orientadorId, Users.id))
-      .leftJoin(Cursos, eq(Bancas.cursoId, Cursos.id))
       .where(whereCondition)
 
     return result.length
@@ -157,7 +154,7 @@ export class BancaDAO {
   async getBancasWithRelations(
     options: BancaQueryOptions,
     dateFilter?: { past?: boolean; upcoming?: boolean }
-  ): Promise<InferResultType<"Bancas", { curso: true; orientador: true; membros: { with: { usuario: true } } }>[]> {
+  ): Promise<InferResultType<"Bancas", { orientador: true; membros: { with: { usuario: true } } }>[]> {
     const dbInstance = this.db("db")
     const { page, limit, orderBy } = options
     const offset = (page - 1) * limit
@@ -203,7 +200,6 @@ export class BancaDAO {
         .select({ banca: Bancas })
         .from(Bancas)
         .leftJoin(Users, eq(Bancas.orientadorId, Users.id))
-        .leftJoin(Cursos, eq(Bancas.cursoId, Cursos.id))
         .where(whereConditionWithJoins)
         .orderBy(orderClause)
         .limit(limit)
@@ -217,7 +213,6 @@ export class BancaDAO {
         where: inArray(Bancas.id, bancaIds),
         with: {
           orientador: true,
-          curso: true,
           membros: {
             with: {
               usuario: true,
@@ -240,7 +235,6 @@ export class BancaDAO {
         offset,
         with: {
           orientador: true,
-          curso: true,
           membros: {
             with: {
               usuario: true,
@@ -258,7 +252,7 @@ export class BancaDAO {
   async getUpcomingBancas(
     options: BancaQueryOptions & { userId?: number; userRole?: "ADMIN" | "TEACHER" | "STUDENT" }
   ): Promise<{
-    bancas: InferResultType<"Bancas", { curso: true; orientador: true; membros: { with: { usuario: true } } }>[]
+    bancas: InferResultType<"Bancas", { orientador: true; membros: { with: { usuario: true } } }>[]
     total: number
   }> {
     const dbInstance = this.db("db")
@@ -290,7 +284,6 @@ export class BancaDAO {
       .select({ count: Bancas.id })
       .from(Bancas)
       .leftJoin(Users, eq(Bancas.orientadorId, Users.id))
-      .leftJoin(Cursos, eq(Bancas.cursoId, Cursos.id))
       .where(whereCondition)
 
     return { bancas, total: totalResult.length }
@@ -303,7 +296,7 @@ export class BancaDAO {
   async getPastBancas(
     options: BancaQueryOptions & { userId?: number; userRole?: "ADMIN" | "TEACHER" | "STUDENT" }
   ): Promise<{
-    bancas: InferResultType<"Bancas", { curso: true; orientador: true; membros: { with: { usuario: true } } }>[]
+    bancas: InferResultType<"Bancas", { orientador: true; membros: { with: { usuario: true } } }>[]
     total: number
   }> {
     const dbInstance = this.db("db")
@@ -335,7 +328,6 @@ export class BancaDAO {
       .select({ count: Bancas.id })
       .from(Bancas)
       .leftJoin(Users, eq(Bancas.orientadorId, Users.id))
-      .leftJoin(Cursos, eq(Bancas.cursoId, Cursos.id))
       .where(whereCondition)
 
     return { bancas, total: totalResult.length }
@@ -345,8 +337,8 @@ export class BancaDAO {
    * Get bancas by orientador (for "my defenses" functionality)
    */
   async getBancasByOrientador(options: BancaQueryOptions & { orientadorId: number }): Promise<{
-    past: InferResultType<"Bancas", { curso: true; orientador: true; membros: { with: { usuario: true } } }>[]
-    upcoming: InferResultType<"Bancas", { curso: true; orientador: true; membros: { with: { usuario: true } } }>[]
+    past: InferResultType<"Bancas", { orientador: true; membros: { with: { usuario: true } } }>[]
+    upcoming: InferResultType<"Bancas", { orientador: true; membros: { with: { usuario: true } } }>[]
     total: number
   }> {
     const filters = { ...options }
@@ -369,8 +361,8 @@ export class BancaDAO {
    * Simplified: query usuariosBancas, join with Bancas + relations, then split past/upcoming
    */
   async getBancasByMember(options: BancaQueryOptions & { userId: number }): Promise<{
-    past: InferResultType<"Bancas", { curso: true; orientador: true }>[]
-    upcoming: InferResultType<"Bancas", { curso: true; orientador: true }>[]
+    past: InferResultType<"Bancas", { orientador: true }>[]
+    upcoming: InferResultType<"Bancas", { orientador: true }>[]
     total: number
   }> {
     const dbInstance = this.db("db")
@@ -408,7 +400,6 @@ export class BancaDAO {
       orderBy: desc(Bancas.dataRealizacao),
       with: {
         orientador: true,
-        curso: true,
       },
     })
 

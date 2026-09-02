@@ -24,8 +24,6 @@ export function FormularioAvaliacaoPDF({ bancaInfo }: FormularioAvaliacaoPDFProp
   const media =
     notasValidas.length > 0 ? (notasValidas.reduce((sum, nota) => sum + nota, 0) / notasValidas.length).toFixed(1) : ""
 
-  const curso = bancaInfo.curso?.nome || ""
-
   return (
     <Document>
       <Page size="A4" style={styles.page}>
@@ -33,9 +31,9 @@ export function FormularioAvaliacaoPDF({ bancaInfo }: FormularioAvaliacaoPDFProp
         <View style={styles.header}>
           <Text style={styles.headerLine}>Universidade Federal da Bahia</Text>
           <Text style={styles.headerLine}>Departamento de Ciência da Computação</Text>
-          <Text style={styles.headerLine}>Bacharelado em {curso}</Text>
+          <Text style={styles.headerLine}>Bacharelado em Ciência da Computação</Text>
           <Text style={styles.headerLine}>
-            {bancaInfo.turma ?? ""} - TCC BACHARELADO {curso.toUpperCase()}
+            {bancaInfo.turma ?? ""} - TCC BACHARELADO
           </Text>
           <Text style={styles.headerLine}>
             TURMA: {bancaInfo.turma ?? ""} DATA: {defenseDate} - SEMESTRE: {bancaInfo.periodoAcademico}

@@ -4,10 +4,8 @@ import {
   Bancas,
   CandidatoDoutorado,
   CandidatoMestrado,
-  Cursos,
   db,
   type InsertBanca,
-  type InsertCurso,
   type InsertUser,
   type InsertUsuarioBanca,
   Users,
@@ -17,18 +15,6 @@ import {
 
 async function seed() {
   await db.transaction(async (db) => {
-    // --- Seed Cursos ---
-    console.log("Seeding cursos...")
-    await db
-      .insert(Cursos)
-      .values({
-        id: 1,
-        nome: "Ciência da Computação",
-        sigla: "BCC",
-      })
-      .onConflictDoNothing()
-    console.log(`Seeded ${cursosData.length} cursos.`)
-
     // --- Seed Candidatos ---
     console.log("Seeding candidatos...")
     await db.insert(CandidatoMestrado).values({
@@ -238,19 +224,6 @@ seed().catch((error) => {
   console.error("Error seeding database:", error)
   process.exit(1)
 })
-
-const cursosData: InsertCurso[] = [
-  {
-    id: 1,
-    nome: "Ciência da Computação", // Note: Encoding issues from SQL dump not fixed here
-    sigla: "BCC",
-  },
-  {
-    id: 2,
-    nome: "Sistemas de Informação", // Note: Encoding issues from SQL dump not fixed here
-    sigla: "BSI",
-  },
-]
 
 const UserData: InsertUser[] = [
   {
@@ -882,7 +855,6 @@ const UserData: InsertUser[] = [
 const bancasData: InsertBanca[] = [
   {
     id: 1,
-    cursoId: 1,
     alunoId: 102,
     orientadorId: 93,
     autor: "Isaque Santana Copque",
@@ -905,7 +877,6 @@ const bancasData: InsertBanca[] = [
     alunoId: 103,
     orientadorId: 93,
     id: 2,
-    cursoId: 1,
     autor: "Alberto Oliveira Santos",
     turma: "101000 T10",
     periodoAcademico: "2019.1",
@@ -926,7 +897,6 @@ const bancasData: InsertBanca[] = [
     alunoId: 105,
     orientadorId: 93,
     id: 3,
-    cursoId: 1,
     autor: "Bruno Guardiani",
     turma: "101000",
     periodoAcademico: "2019.1",
@@ -946,7 +916,6 @@ const bancasData: InsertBanca[] = [
     alunoId: 106,
     orientadorId: 93,
     id: 4,
-    cursoId: 1,
     autor: "Gabriela Bohana Ferreira Lima",
     turma: "MATA67",
     periodoAcademico: "2019.1",
@@ -968,7 +937,6 @@ const bancasData: InsertBanca[] = [
     alunoId: 107,
     orientadorId: 93,
     id: 6,
-    cursoId: 1,
     autor: "João Pedro Brito Silvadadasd",
     turma: "1",
     periodoAcademico: "2019.1",

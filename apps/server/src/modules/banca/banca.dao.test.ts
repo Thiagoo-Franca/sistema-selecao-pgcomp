@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import type { InferResultType } from "../../database"
-import { Bancas, Cursos, Users, usuariosBancas } from "../../database/schema"
+import { Bancas, Users, usuariosBancas } from "../../database/schema"
 import { fakeDeps, getFakeDb } from "../../tests/utils"
 import { BancaDAO } from "./banca.dao"
 import { testClient } from "hono/testing"
@@ -14,7 +14,6 @@ describe("BancaDAO", () => {
     db = await getFakeDb()
 
     // Seed minimal required data for tests
-    await db.insert(Cursos).values({ id: 1, nome: "Ciência da Computação", sigla: "BCC" }).onConflictDoNothing()
     await db.insert(Users).values([
       {
         id: 1,
@@ -94,38 +93,6 @@ describe("BancaDAO", () => {
 
       if (resultDesc.bancas.length > 1) {
         const descNames = resultDesc.bancas.map(b => b.orientador.nome)
-        const sortedDescNames = [...descNames].sort().reverse()
-        expect(descNames).toEqual(sortedDescNames)
-      }
-    })
-
-    it("should sort by curso name correctly", async () => {
-      const resultAsc = await dao.getUpcomingBancas({
-        page: 1,
-        limit: 10,
-        orderBy: "curso",
-        order: "asc",
-      })
-
-      const resultDesc = await dao.getUpcomingBancas({
-        page: 1,
-        limit: 10,
-        orderBy: "curso",
-        order: "desc",
-      })
-
-      expect(resultAsc.bancas).toBeDefined()
-      expect(resultDesc.bancas).toBeDefined()
-
-      // Check if results are actually sorted
-      if (resultAsc.bancas.length > 1) {
-        const ascNames = resultAsc.bancas.map(b => b.curso.nome)
-        const sortedAscNames = [...ascNames].sort()
-        expect(ascNames).toEqual(sortedAscNames)
-      }
-
-      if (resultDesc.bancas.length > 1) {
-        const descNames = resultDesc.bancas.map(b => b.curso.nome)
         const sortedDescNames = [...descNames].sort().reverse()
         expect(descNames).toEqual(sortedDescNames)
       }
@@ -311,7 +278,6 @@ describe("BancaDAO", () => {
       const [invisibleBanca] = await db.insert(Bancas).values({
         alunoId: 3,
         orientadorId: 2,
-        cursoId: 1,
         autor: "Test Author Invisible",
         matricula: "999999",
         tituloTrabalho: "Test Invisible Upcoming Banca",
@@ -343,7 +309,6 @@ describe("BancaDAO", () => {
       const [invisibleBanca] = await db.insert(Bancas).values({
         alunoId: 3,
         orientadorId: 2,
-        cursoId: 1,
         autor: "Test Admin Invisible",
         matricula: "888888",
         tituloTrabalho: "Test Admin Invisible Banca",
@@ -377,7 +342,6 @@ describe("BancaDAO", () => {
       const [invisibleBanca] = await db.insert(Bancas).values({
         alunoId: 3,
         orientadorId: 2,
-        cursoId: 1,
         autor: "Test Member Invisible",
         matricula: "777777",
         tituloTrabalho: "Test Member Invisible Banca",
@@ -419,7 +383,6 @@ describe("BancaDAO", () => {
       const [invisibleBanca] = await db.insert(Bancas).values({
         alunoId: 3,
         orientadorId: 2,
-        cursoId: 1,
         autor: "Test Author Invisible for Orientador",
         matricula: "666666",
         tituloTrabalho: "Test Invisible Banca for Orientador",
@@ -465,15 +428,7 @@ describe("BancaDAO", () => {
         order: "asc",
       })
 
-      const resultSortByCurso = await dao.getUpcomingBancas({
-        page: 1,
-        limit: 100,
-        orderBy: "curso",
-        order: "desc",
-      })
-
       expect(resultNoSort.total).toEqual(resultSortByOrientador.total)
-      expect(resultNoSort.total).toEqual(resultSortByCurso.total)
     })
 
     it("should return all items when combining pages", async () => {

@@ -3,7 +3,6 @@ import { type SelectBanca, type SelectUser } from "../database/schema"
 interface BancaCalendarData {
   banca: SelectBanca & {
     orientador?: SelectUser
-    curso?: { nome: string }
   }
 }
 
@@ -30,7 +29,6 @@ export const generateICSContent = (data: BancaCalendarData): string => {
     `Título: ${banca.tituloTrabalho}`,
     `Autor: ${banca.autor}`,
     banca.orientador ? `Orientador: ${banca.orientador.nome}` : '',
-    banca.curso ? `Curso: ${banca.curso.nome}` : '',
     `Período: ${banca.periodoAcademico}`,
     banca.turma ? `Turma: ${banca.turma}` : '',
     '',
@@ -88,7 +86,6 @@ export const generateGoogleCalendarUrl = (data: BancaCalendarData): string => {
     `Título: ${banca.tituloTrabalho}`,
     `Autor: ${banca.autor}`,
     banca.orientador ? `Orientador: ${banca.orientador.nome}` : '',
-    banca.curso ? `Curso: ${banca.curso.nome}` : '',
     `Período: ${banca.periodoAcademico}`,
     banca.turma ? `Turma: ${banca.turma}` : ''
   ].filter(Boolean).join('\n')
@@ -125,7 +122,6 @@ export const generateOutlookUrl = (data: BancaCalendarData): string => {
     `Título: ${banca.tituloTrabalho}`,
     `Autor: ${banca.autor}`,
     banca.orientador ? `Orientador: ${banca.orientador.nome}` : '',
-    banca.curso ? `Curso: ${banca.curso.nome}` : '',
     `Período: ${banca.periodoAcademico}`,
     banca.turma ? `Turma: ${banca.turma}` : '',
     '',

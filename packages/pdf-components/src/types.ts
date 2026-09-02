@@ -4,9 +4,6 @@ export interface DocumentInfo {
   dataRealizacao: string | Date
   periodoAcademico: string
   turma?: string
-  curso: {
-    nome: string
-  }
   membros: Array<{
     id: number
     role: "orientador" | "coorientador" | "aluno" | "avaliador"

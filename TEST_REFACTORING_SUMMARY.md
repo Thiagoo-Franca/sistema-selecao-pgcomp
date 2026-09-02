@@ -15,7 +15,6 @@ packages/tests/
     ├── fixtures/
     │   ├── index.ts
     │   ├── users.ts
-    │   ├── courses.ts
     │   └── bancas.ts
     └── utils/
         ├── index.ts
@@ -32,11 +31,6 @@ packages/tests/
 - **TEST_USER_BASIC**: Basic test user data
 - **createTestUserWithPasswordHash()**: Creates user with bcrypt-hashed password
 - **createMultipleTestUsers()**: Creates multiple users with hashed passwords
-
-#### Course Fixtures (`packages/tests/src/fixtures/courses.ts`)
-- **TEST_CURSO**: Computer Science course data
-- **TEST_CURSO_SI**: Information Systems course data
-- **createTestCourse()**: Creates test course with optional overrides
 
 #### Banca Fixtures (`packages/tests/src/fixtures/bancas.ts`)
 - **getTestBancaData()**: Creates banca data for testing
@@ -103,7 +97,7 @@ const loginUser = createLoginHelper(client)
 const token = await loginUser(TEST_TEACHER)
 
 // Create test banca data
-const bancaData = getTestBancaData(cursoId, teacherId, studentId)
+const bancaData = getTestBancaData(teacherId, studentId)
 ```
 
 ## Architecture Decision

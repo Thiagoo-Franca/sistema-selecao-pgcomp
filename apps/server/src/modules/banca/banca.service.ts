@@ -4,7 +4,6 @@ import type { InferResultType } from "../../database"
 import {
   Bancas,
   bancasDocumentos,
-  Cursos,
   documentos,
   invites,
   type SelectUser,
@@ -24,9 +23,7 @@ type GetBancaByIdError = { type: "banca_not_found" } | { type: "database_error";
 
 type CreateBancaError =
   | { type: "database_error"; error: unknown }
-  | { type: "curso_not_found" }
   | { type: "invalid_input" }
-  | { type: "student_already_has_banca" }
 
 type UpdateBancaError =
   | { type: "banca_not_found" }
@@ -76,7 +73,7 @@ export const getUpcomingBancasVisible = async (
     {
       bancasWithMembros: InferResultType<
         "Bancas",
-        { curso: true; orientador: true; membros: { with: { usuario: true } } }
+        { orientador: true; membros: { with: { usuario: true } } }
       >[]
       meta: {
         total: number
@@ -137,7 +134,7 @@ export const getPastBancasVisible = async (
     {
       bancasWithMembros: InferResultType<
         "Bancas",
-        { curso: true; orientador: true; membros: { with: { usuario: true } } }
+        { orientador: true; membros: { with: { usuario: true } } }
       >[]
       meta: {
         total: number
@@ -198,11 +195,11 @@ export const getAllBancasVisible = async (
     {
       bancasWithMembrosPast: InferResultType<
         "Bancas",
-        { curso: true; orientador: true; membros: { with: { usuario: true } } }
+        { orientador: true; membros: { with: { usuario: true } } }
       >[]
       bancasWithMembrosUpcoming: InferResultType<
         "Bancas",
-        { curso: true; orientador: true; membros: { with: { usuario: true } } }
+        { orientador: true; membros: { with: { usuario: true } } }
       >[]
       meta: {
         total: number
@@ -277,11 +274,11 @@ export const getAllBancasVisibleOld = async (
     {
       bancasWithMembrosPast: InferResultType<
         "Bancas",
-        { curso: true; orientador: true; membros: { with: { usuario: true } } }
+        { orientador: true; membros: { with: { usuario: true } } }
       >[]
       bancasWithMembrosUpcoming: InferResultType<
         "Bancas",
-        { curso: true; orientador: true; membros: { with: { usuario: true } } }
+        { orientador: true; membros: { with: { usuario: true } } }
       >[]
       meta: {
         total: number
@@ -306,7 +303,6 @@ export const getAllBancasVisibleOld = async (
           ilike(Bancas.tituloTrabalho, `%${searchQuery}%`),
           ilike(Bancas.autor, `%${searchQuery}%`),
           ilike(Users.nome, `%${searchQuery}%`),
-          ilike(Cursos.nome, `%${searchQuery}%`)
         )
       : undefined
 
@@ -329,7 +325,6 @@ export const getAllBancasVisibleOld = async (
       .select({ count: Bancas.id })
       .from(Bancas)
       .leftJoin(Users, eq(Bancas.orientadorId, Users.id))
-      .leftJoin(Cursos, eq(Bancas.cursoId, Cursos.id))
       .where(whereConditionWithJoins)
       .orderBy(desc(Bancas.dataRealizacao))
 
@@ -342,10 +337,9 @@ export const getAllBancasVisibleOld = async (
       autor: Bancas.autor,
       local: Bancas.local,
       orientador: Users.nome,
-      curso: Cursos.nome,
     }
     const hasOrder = orderBy && fieldMap[orderBy]
-    const needsJoins = hasOrder && (orderBy === "orientador" || orderBy === "curso")
+    const needsJoins = hasOrder && orderBy === "orientador"
 
     // For date field, always use natural ordering (past: desc, upcoming: asc)
     // For other fields, respect user's order preference
@@ -371,11 +365,11 @@ export const getAllBancasVisibleOld = async (
 
     let bancasWithMembrosPast: InferResultType<
       "Bancas",
-      { curso: true; orientador: true; membros: { with: { usuario: true } } }
+      { orientador: true; membros: { with: { usuario: true } } }
     >[]
     let bancasWithMembrosUpcoming: InferResultType<
       "Bancas",
-      { curso: true; orientador: true; membros: { with: { usuario: true } } }
+      { orientador: true; membros: { with: { usuario: true } } }
     >[]
 
     if (needsJoins) {
@@ -387,7 +381,6 @@ export const getAllBancasVisibleOld = async (
         })
         .from(Bancas)
         .leftJoin(Users, eq(Bancas.orientadorId, Users.id))
-        .leftJoin(Cursos, eq(Bancas.cursoId, Cursos.id))
         .where(and(whereConditionWithJoins, lt(Bancas.dataRealizacao, new Date())))
         .orderBy(getPastOrderClause())
         .limit(limit)
@@ -400,7 +393,6 @@ export const getAllBancasVisibleOld = async (
         })
         .from(Bancas)
         .leftJoin(Users, eq(Bancas.orientadorId, Users.id))
-        .leftJoin(Cursos, eq(Bancas.cursoId, Cursos.id))
         .where(and(whereConditionWithJoins, gte(Bancas.dataRealizacao, new Date())))
         .orderBy(getUpcomingOrderClause())
         .limit(limit)
@@ -413,7 +405,6 @@ export const getAllBancasVisibleOld = async (
           where: inArray(Bancas.id, bancaIdsPast),
           with: {
             orientador: true,
-            curso: true,
             membros: {
               with: {
                 usuario: true,
@@ -436,7 +427,6 @@ export const getAllBancasVisibleOld = async (
           where: inArray(Bancas.id, bancaIdsUpcoming),
           with: {
             orientador: true,
-            curso: true,
             membros: {
               with: {
                 usuario: true,
@@ -460,7 +450,6 @@ export const getAllBancasVisibleOld = async (
         offset,
         with: {
           orientador: true,
-          curso: true,
           membros: {
             with: {
               usuario: true,
@@ -475,7 +464,6 @@ export const getAllBancasVisibleOld = async (
         offset,
         with: {
           orientador: true,
-          curso: true,
           membros: {
             with: {
               usuario: true,
@@ -507,7 +495,7 @@ export const getBancaById = async (
   c: Context<{ Variables: AppVariables }>,
   id: number
 ): Promise<
-  AppResult<InferResultType<"Bancas", { curso: true; membros: { with: { usuario: true } } }>, GetBancaByIdError>
+  AppResult<InferResultType<"Bancas", { membros: { with: { usuario: true } } }>, GetBancaByIdError>
 > => {
   const dbInstance = c.get("db")
   try {
@@ -527,7 +515,6 @@ export const getBancaById = async (
     const result = await dbInstance.query.Bancas.findFirst({
       where: eq(Bancas.id, id),
       with: {
-        curso: true,
         membros: {
           with: {
             usuario: true,
@@ -567,16 +554,6 @@ export const createBanca = async (
   const dbInstance = c.get("db")
 
   try {
-    const cursoExists = await dbInstance
-      .select({ id: Cursos.id })
-      .from(Cursos)
-      .where(eq(Cursos.id, bancaData.cursoId))
-      .limit(1)
-
-    if (cursoExists.length === 0) {
-      return err({ type: "curso_not_found" })
-    }
-
     const [newBanca] = await dbInstance.insert(Bancas).values(bancaData).returning()
 
     if (!newBanca) {
@@ -616,9 +593,6 @@ export const createBanca = async (
 
     return ok(newBanca)
   } catch (error: any) {
-    if (error?.code === "23505" && error?.constraint === "aluno_curso_unique") {
-      return err({ type: "student_already_has_banca" })
-    }
     console.error("Error creating banca:", error)
     return err({ type: "database_error", error })
   }
@@ -642,7 +616,6 @@ export const updateBanca = async (
       turma: data.turma || "",
       periodoAcademico: data.periodoAcademico || "",
       orientadorId: Number(data.orientadorId),
-      cursoId: Number(data.cursoId),
     }
 
     const [updatedBanca] = await dbInstance.update(Bancas).set(bancaUpdateData).where(eq(Bancas.id, id)).returning()
@@ -996,8 +969,8 @@ export const getBancasByOrientador = async (
 ): Promise<
   AppResult<
     {
-      past: InferResultType<"Bancas", { curso: true; orientador: true; membros: { with: { usuario: true } } }>[]
-      upcoming: InferResultType<"Bancas", { curso: true; orientador: true; membros: { with: { usuario: true } } }>[]
+      past: InferResultType<"Bancas", { orientador: true; membros: { with: { usuario: true } } }>[]
+      upcoming: InferResultType<"Bancas", { orientador: true; membros: { with: { usuario: true } } }>[]
       meta: {
         total: number
         totalPages: number
@@ -1048,8 +1021,8 @@ export const getBancasByMember = async (
 ): Promise<
   AppResult<
     {
-      past: InferResultType<"Bancas", { curso: true; orientador: true }>[]
-      upcoming: InferResultType<"Bancas", { curso: true; orientador: true }>[]
+      past: InferResultType<"Bancas", { orientador: true }>[]
+      upcoming: InferResultType<"Bancas", { orientador: true }>[]
       total: number
     },
     GetBancasByMemberError

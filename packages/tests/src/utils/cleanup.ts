@@ -3,7 +3,6 @@ export const createDatabaseCleanup = (db: any, tables: any) => {
     if (tables.usuariosBancas) await db.delete(tables.usuariosBancas)
     if (tables.Bancas) await db.delete(tables.Bancas)
     if (tables.Users) await db.delete(tables.Users)
-    if (tables.Cursos) await db.delete(tables.Cursos)
   }
 }
 

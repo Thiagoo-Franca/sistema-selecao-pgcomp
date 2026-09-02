@@ -81,7 +81,6 @@ export const calendarRoutes = new Hono<{ Variables: AppVariables }>()
       tituloTrabalho: banca.tituloTrabalho,
       autor: banca.autor,
       orientador: banca.membros.find((m) => m.role === "orientador")?.usuario.nome,
-      curso: banca.curso?.nome,
       dataRealizacao,
       local: banca.local || "A definir",
       periodoAcademico: banca.periodoAcademico,

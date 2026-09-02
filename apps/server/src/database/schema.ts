@@ -159,15 +159,6 @@ export const Users = pgTable("usuario", {
 export type InsertUser = typeof Users.$inferInsert
 export type SelectUser = typeof Users.$inferSelect
 
-export const Cursos = pgTable("cursos", {
-  id: serial("id").primaryKey(),
-  nome: text("nome").notNull(),
-  sigla: text("sigla").notNull().unique(), // Ex: 'BCC', 'ENGCOMP'
-  // Adicionar outros campos como coordenacao, disciplina principal, etc., se necessário
-})
-export type InsertCurso = typeof Cursos.$inferInsert
-export type SelectCurso = typeof Cursos.$inferSelect
-
 export const modalidadeEnum = pgEnum("modalidade", ["remoto", "local"])
 export const Bancas = pgTable(
   "banca",
@@ -179,9 +170,6 @@ export const Bancas = pgTable(
     orientadorId: integer("orientador_id")
       .notNull()
       .references(() => Users.id),
-    cursoId: integer("curso_id")
-      .notNull()
-      .references(() => Cursos.id), // FK para curso (ajustado de text)
     autor: text("autor").notNull(), // Nome do autor/aluno principal
     alunoId: integer("aluno_id")
       .notNull()
@@ -198,11 +186,6 @@ export const Bancas = pgTable(
     local: text("local"), // Room or Meeting Link
     modalidade: modalidadeEnum("modalidade").notNull(), // 'remoto' or 'local'
     visible: boolean("visible").notNull().default(true),
-  },
-  (table) => {
-    return {
-      alunoCursoUnique: unique("aluno_curso_unique").on(table.alunoId, table.cursoId),
-    }
   }
 )
 export type InsertBanca = typeof Bancas.$inferInsert
@@ -394,18 +377,10 @@ export const usuariosRelations = relations(Users, ({ one, many }) => ({
   // bancasCriadas: many(bancas), // Descomentar se banca.userId for mantido
 }))
 
-export const cursosRelations = relations(Cursos, ({ many }) => ({
-  bancas: many(Bancas),
-}))
-
 export const bancasRelations = relations(Bancas, ({ one, many }) => ({
   orientador: one(Users, {
     fields: [Bancas.orientadorId],
     references: [Users.id],
-  }),
-  curso: one(Cursos, {
-    fields: [Bancas.cursoId],
-    references: [Cursos.id],
   }),
   // criador: one(usuarios, { // Descomentar se banca.userId for mantido
   //     fields: [bancas.userId],

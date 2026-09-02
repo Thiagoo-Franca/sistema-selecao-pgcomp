@@ -3,13 +3,12 @@ import { and, eq } from "drizzle-orm"
 import { testClient } from "hono/testing"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { app } from "../.."
-import { Bancas, Cursos, Users, usuariosBancas } from "../../database/schema"
+import { Bancas, Users, usuariosBancas } from "../../database/schema"
 import { fakeDeps, getFakeDb } from "../../tests/utils"
 import { type CreateBancaInput, type UpdateBancaInput } from "./banca.schema"
 
 import {
   TEST_ADMIN,
-  TEST_CURSO,
   TEST_STUDENT,
   TEST_TEACHER,
   createLoginHelper,
@@ -30,14 +29,12 @@ describe("Rotas de Banca", async () => {
   let teacherId: number
   let studentId: number
 
-  let cursoId: number
   let bancaId: number
 
   beforeEach(async () => {
     await db.delete(usuariosBancas)
     await db.delete(Bancas)
     await db.delete(Users)
-    await db.delete(Cursos)
 
     const teacherWithHash = await createTestUserWithPasswordHash(TEST_TEACHER)
     const studentWithHash = await createTestUserWithPasswordHash(TEST_STUDENT)
@@ -49,12 +46,9 @@ describe("Rotas de Banca", async () => {
     teacherId = teacher.id
     studentId = student.id
 
-    const [curso] = await db.insert(Cursos).values(TEST_CURSO).returning()
-    cursoId = curso.id
-
     const [banca] = await db
       .insert(Bancas)
-      .values(getTestBancaData(cursoId, teacherId, studentId))
+      .values(getTestBancaData(teacherId, studentId))
       .returning()
     bancaId = banca.id
 
@@ -69,14 +63,13 @@ describe("Rotas de Banca", async () => {
     await db.delete(usuariosBancas)
     await db.delete(Bancas)
     await db.delete(Users)
-    await db.delete(Cursos)
   })
 
   describe("POST /bancas", () => {
     it("permite um professor criar uma nova banca", async () => {
       const student = await createTestStudent()
       const [studentUser] = await db.insert(Users).values(student).returning()
-      const newBancaData: CreateBancaInput = createTestBancaInput(cursoId, teacherId, studentUser.id)
+      const newBancaData: CreateBancaInput = createTestBancaInput(teacherId, studentUser.id)
 
       const res = await client.banca.$post(
         { json: newBancaData },
@@ -92,7 +85,7 @@ describe("Rotas de Banca", async () => {
     it("cria banca pública por padrão quando 'visible' não é informado", async () => {
       const student = await createTestStudent()
       const [studentUser] = await db.insert(Users).values(student).returning()
-      const newBancaData = createTestBancaInput(cursoId, teacherId, studentUser.id)
+      const newBancaData = createTestBancaInput(teacherId, studentUser.id)
       delete (newBancaData as any).visible
 
       const res = await client.banca.$post(
@@ -105,11 +98,10 @@ describe("Rotas de Banca", async () => {
       expect(data.visible).toBe(true)
     })
 
-    it("não permite criar uma banca para um aluno que já possui uma no mesmo curso", async () => {
+    it("permite que um aluno tenha mais de uma banca", async () => {
       const newBancaData: CreateBancaInput = {
         tituloTrabalho: "Segunda Banca de TCC",
         palavrasChave: "tcc, duplicado",
-        cursoId,
         resumo: "Resumo da segunda banca",
         alunoId: studentId, // Same student from beforeEach
         dataRealizacao: new Date(),
@@ -128,9 +120,7 @@ describe("Rotas de Banca", async () => {
         { headers: { Authorization: `Bearer ${teacherToken}` } }
       )
 
-      expect(res.status).toBe(409)
-      const data = await res.json()
-      expect((data as any).message).toContain("Este aluno já possui uma banca cadastrada para este curso.")
+      expect(res.status).toBe(201)
     })
   })
 
@@ -205,7 +195,6 @@ describe("Rotas de Banca", async () => {
         local: "Online",
         alunoId: studentId,
         orientadorId: teacherId,
-        cursoId: cursoId,
         membros: [{ id: teacherId.toString() }],
       }
 
@@ -313,7 +302,6 @@ describe("Rotas de Banca", async () => {
         local: "Online",
         alunoId: studentId,
         orientadorId: teacherId,
-        cursoId: cursoId,
         membros: [{ id: teacherId.toString() }],
       }
 
@@ -376,7 +364,6 @@ describe("Rotas de Banca", async () => {
         local: "Zoom",
         alunoId: studentId,
         orientadorId: teacherId,
-        cursoId: cursoId,
         membros: [{ id: teacherId.toString() }],
       }
       const res = await client.banca[":id"].$put(
@@ -401,7 +388,6 @@ describe("Rotas de Banca", async () => {
         local: "hacker",
         alunoId: studentId,
         orientadorId: teacherId,
-        cursoId: cursoId,
         membros: [{ id: teacherId.toString() }],
       }
       const res = await client.banca[":id"].$put(
@@ -462,7 +448,7 @@ describe("Rotas de Banca", async () => {
 
       const bancas = [
         {
-          ...getTestBancaData(cursoId, teacherId, students[0].id),
+          ...getTestBancaData(teacherId, students[0].id),
           tituloTrabalho: "Alpha Project",
           autor: "Alice Silva",
           local: "Sala 101",
@@ -470,7 +456,7 @@ describe("Rotas de Banca", async () => {
           visible: true,
         },
         {
-          ...getTestBancaData(cursoId, teacherId, students[1].id),
+          ...getTestBancaData(teacherId, students[1].id),
           tituloTrabalho: "Beta Analysis",
           autor: "Bruno Santos",
           local: "Sala 102",
@@ -478,7 +464,7 @@ describe("Rotas de Banca", async () => {
           visible: true,
         },
         {
-          ...getTestBancaData(cursoId, teacherId, students[2].id),
+          ...getTestBancaData(teacherId, students[2].id),
           tituloTrabalho: "Charlie System",
           autor: "Carlos Pereira",
           local: "Sala 103",
@@ -486,7 +472,7 @@ describe("Rotas de Banca", async () => {
           visible: true,
         },
         {
-          ...getTestBancaData(cursoId, teacherId, students[3].id),
+          ...getTestBancaData(teacherId, students[3].id),
           tituloTrabalho: "Delta Framework",
           autor: "Diana Costa",
           local: "Sala 104",
@@ -494,7 +480,7 @@ describe("Rotas de Banca", async () => {
           visible: true,
         },
         {
-          ...getTestBancaData(cursoId, teacherId, students[4].id),
+          ...getTestBancaData(teacherId, students[4].id),
           tituloTrabalho: "Echo Platform",
           autor: "Eduardo Lima",
           local: "Sala 105",
@@ -989,7 +975,6 @@ describe("GET /bancas/my-defenses - Professor's Defenses Sorting", () => {
   let teacher2Token = ""
   let teacherId: number
   let teacher2Id: number
-  let cursoId: number
 
   const createTestBancasForMyDefenses = async () => {
     // Clear existing bancas first
@@ -1022,7 +1007,7 @@ describe("GET /bancas/my-defenses - Professor's Defenses Sorting", () => {
     // Create bancas for teacherId (these should be returned by my-defenses)
     const myBancas = [
       {
-        ...getTestBancaData(cursoId, teacherId, students[0].id),
+        ...getTestBancaData(teacherId, students[0].id),
         tituloTrabalho: "Alpha Project Defense",
         autor: "Alice MyStudent",
         local: "Room A101",
@@ -1030,7 +1015,7 @@ describe("GET /bancas/my-defenses - Professor's Defenses Sorting", () => {
         visible: true,
       },
       {
-        ...getTestBancaData(cursoId, teacherId, students[1].id),
+        ...getTestBancaData(teacherId, students[1].id),
         tituloTrabalho: "Beta Analysis Defense",
         autor: "Bruno MyStudent",
         local: "Room B102",
@@ -1038,7 +1023,7 @@ describe("GET /bancas/my-defenses - Professor's Defenses Sorting", () => {
         visible: true,
       },
       {
-        ...getTestBancaData(cursoId, teacherId, students[2].id),
+        ...getTestBancaData(teacherId, students[2].id),
         tituloTrabalho: "Charlie System Defense",
         autor: "Carlos MyStudent",
         local: "Room C103",
@@ -1046,7 +1031,7 @@ describe("GET /bancas/my-defenses - Professor's Defenses Sorting", () => {
         visible: true,
       },
       {
-        ...getTestBancaData(cursoId, teacherId, students[3].id),
+        ...getTestBancaData(teacherId, students[3].id),
         tituloTrabalho: "Delta Framework Defense",
         autor: "Diana MyStudent",
         local: "Room D104",
@@ -1058,7 +1043,7 @@ describe("GET /bancas/my-defenses - Professor's Defenses Sorting", () => {
     // Create bancas for teacher2Id (these should NOT be returned by teacherId's my-defenses)
     const otherBancas = [
       {
-        ...getTestBancaData(cursoId, teacher2Id, students[4].id),
+        ...getTestBancaData(teacher2Id, students[4].id),
         tituloTrabalho: "Echo Platform Defense",
         autor: "Eduardo OtherStudent",
         local: "Room E105",
@@ -1066,7 +1051,7 @@ describe("GET /bancas/my-defenses - Professor's Defenses Sorting", () => {
         visible: true,
       },
       {
-        ...getTestBancaData(cursoId, teacher2Id, students[5].id),
+        ...getTestBancaData(teacher2Id, students[5].id),
         tituloTrabalho: "Foxtrot Service Defense",
         autor: "Fernanda OtherStudent",
         local: "Room F106",
@@ -1087,7 +1072,6 @@ describe("GET /bancas/my-defenses - Professor's Defenses Sorting", () => {
     await db.delete(usuariosBancas)
     await db.delete(Bancas)
     await db.delete(Users)
-    await db.delete(Cursos)
 
     // Create test teacher 1
     const teacher1WithHash = await createTestUserWithPasswordHash({
@@ -1108,8 +1092,6 @@ describe("GET /bancas/my-defenses - Professor's Defenses Sorting", () => {
     const [teacher2] = await db.insert(Users).values(teacher2WithHash).returning()
     teacher2Id = teacher2.id
 
-    const [curso] = await db.insert(Cursos).values(TEST_CURSO).returning()
-    cursoId = curso.id
 
     // Login both teachers
     const loginUser = createLoginHelper(client)
@@ -1123,7 +1105,6 @@ describe("GET /bancas/my-defenses - Professor's Defenses Sorting", () => {
     await db.delete(usuariosBancas)
     await db.delete(Bancas)
     await db.delete(Users)
-    await db.delete(Cursos)
   })
 
   describe("Basic functionality", () => {
@@ -1612,14 +1593,12 @@ describe("POST /bancas/:bancaId/usuarios/:userId/nota - Grade Assignment", async
   let studentId: number
   let evaluatorId: number
   let anotherEvaluatorId: number
-  let cursoId: number
   let bancaId: number
 
   beforeEach(async () => {
     await db.delete(usuariosBancas)
     await db.delete(Bancas)
     await db.delete(Users)
-    await db.delete(Cursos)
 
     // Create base users
     const teacherWithHash = await createTestUserWithPasswordHash(TEST_TEACHER)
@@ -1668,12 +1647,10 @@ describe("POST /bancas/:bancaId/usuarios/:userId/nota - Grade Assignment", async
     evaluatorId = evaluator1.id
     anotherEvaluatorId = evaluator2.id
 
-    const [curso] = await db.insert(Cursos).values(TEST_CURSO).returning()
-    cursoId = curso.id
 
     const [banca] = await db
       .insert(Bancas)
-      .values(getTestBancaData(cursoId, teacherId, studentId))
+      .values(getTestBancaData(teacherId, studentId))
       .returning()
     bancaId = banca.id
 
@@ -1703,7 +1680,6 @@ describe("POST /bancas/:bancaId/usuarios/:userId/nota - Grade Assignment", async
     await db.delete(usuariosBancas)
     await db.delete(Bancas)
     await db.delete(Users)
-    await db.delete(Cursos)
   })
 
   describe("Authentication and Authorization", () => {
@@ -1901,7 +1877,7 @@ describe("POST /bancas/:bancaId/usuarios/:userId/nota - Grade Assignment", async
       const anotherStudent = await createTestStudent()
       const [anotherStudentUser] = await db.insert(Users).values(anotherStudent).returning()
       
-      const anotherBancaData = getTestBancaData(cursoId, teacherId, anotherStudentUser.id)
+      const anotherBancaData = getTestBancaData(teacherId, anotherStudentUser.id)
       const [anotherBanca] = await db.insert(Bancas).values(anotherBancaData).returning()
 
       // Try to assign grade for evaluator in wrong banca

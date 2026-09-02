@@ -5,7 +5,6 @@ export interface CalendarInviteEmailProps {
   tituloTrabalho: string
   autor: string
   orientador?: string
-  curso?: string
   dataRealizacao: string
   local: string
   periodoAcademico: string
@@ -18,7 +17,6 @@ export const createCalendarInviteEmail = (props: CalendarInviteEmailProps): stri
     tituloTrabalho,
     autor,
     orientador,
-    curso,
     dataRealizacao,
     local,
     periodoAcademico,
@@ -43,7 +41,6 @@ export const createCalendarInviteEmail = (props: CalendarInviteEmailProps): stri
       
       ${orientador ? `<p style="margin: 8px 0;"><strong>Orientador:</strong> ${orientador}</p>` : ''}
       
-      ${curso ? `<p style="margin: 8px 0;"><strong>Curso:</strong> ${curso}</p>` : ''}
       
       <p style="margin: 8px 0;"><strong>Data e Hora:</strong> ${dataRealizacao}</p>
       

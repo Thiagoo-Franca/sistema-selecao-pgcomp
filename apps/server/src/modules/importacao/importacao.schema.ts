@@ -4,7 +4,13 @@ import {
   CandidatoDoutorado,
   CandidatoMestrado,
 } from "../../database/schema.js";
-import { notaMestradoInputSchema } from "../nota/index.js";
+import {
+  notaDoutoradoInputSchema,
+  notaMestradoInputSchema,
+} from "../nota/index.js";
+
+// O frontend envia Date serializado como string ISO; vazio/ausente permanece NULL.
+const dataInscricaoSchema = z.coerce.date().nullish();
 
 export const uploadCandidatosMestradoSchema = z.array(
   createInsertSchema(CandidatoMestrado, {
@@ -12,6 +18,7 @@ export const uploadCandidatosMestradoSchema = z.array(
   })
     .omit({ id: true, tipoCurso: true })
     .extend({
+      dataInscricao: dataInscricaoSchema,
       notas: notaMestradoInputSchema.omit({ notaEtapaII: true }).nullish(),
     }),
 );
@@ -26,16 +33,9 @@ export const uploadCandidatosDoutoradoSchema = z.array(
   })
     .omit({ id: true, tipoCurso: true })
     .extend({
-      notas: z
-        .object({
-          msc: z.number().optional(),
-          areaFormacaoGraduacao: z.number().optional(),
-          conceitoCapesMestrado: z.number().optional(),
-          a1a2a3a4: z.number().optional(),
-          b1b2b3b4: z.number().optional(),
-          notaAnteprojeto: z.number().optional(),
-        })
-        .nullish(),
+      dataInscricao: dataInscricaoSchema,
+      // Mesmo padrão do mestrado: aceita células vazias (null) e os links dos comprovantes.
+      notas: notaDoutoradoInputSchema.nullish(),
     }),
 );
 

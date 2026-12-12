@@ -1,6 +1,6 @@
 export type CandidatoDoutoradoNota = {
   msc: number;
-  areaFormacaoGraduacao: number;
+  fatorAreaFormacaoGraduacao: number;
   conceitoCapesMestrado: number;
   a1a2a3a4: number;
   b1b2b3b4: number;
@@ -75,7 +75,7 @@ export function calcularMestradoNota({
 
 export function calcularDoutoradoNota({
   msc,
-  areaFormacaoGraduacao,
+  fatorAreaFormacaoGraduacao,
   conceitoCapesMestrado,
   a1a2a3a4,
   b1b2b3b4,
@@ -93,7 +93,7 @@ export function calcularDoutoradoNota({
   );
   // RPG = ((((V2*W2)*8)+((X2+3)*2))/10)
   const RPG =
-    (msc * areaFormacaoGraduacao * 8 + (conceitoCapesMestrado + 3) * 2) / 10;
+    (msc * fatorAreaFormacaoGraduacao * 8 + (conceitoCapesMestrado + 3) * 2) / 10;
   // nota_primeira_fase = ((AD2*7+AC2*3)/10)
   const notaEtapaI = (RPG * 7 + RPQ_MSC * 3) / 10;
 

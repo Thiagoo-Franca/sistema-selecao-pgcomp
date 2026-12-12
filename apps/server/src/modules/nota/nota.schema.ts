@@ -45,7 +45,8 @@ export const updateNotaMestradoSchema = z.object({
 
 export const updateNotaDoutoradoSchema = z.object({
   msc: z.number().nullable().optional(),
-  areaFormacaoGraduacao: z.number().nullable().optional(),
+  areaFormacaoGraduacao: z.string().nullable().optional(),
+  fatorAreaFormacaoGraduacao: z.number().nullable().optional(),
   conceitoCapesMestrado: z.number().nullable().optional(),
   a1a2a3a4: z.number().nullable().optional(),
   b1b2b3b4: z.number().nullable().optional(),

@@ -140,7 +140,7 @@ export const updateNotaDoutorado = async (
       const partes = { ...atual, ...body };
       const { pontuacao } = calcularDoutoradoNota({
         msc: numero(partes.msc),
-        areaFormacaoGraduacao: numero(partes.areaFormacaoGraduacao),
+        fatorAreaFormacaoGraduacao: numero(partes.fatorAreaFormacaoGraduacao),
         conceitoCapesMestrado: numero(partes.conceitoCapesMestrado),
         a1a2a3a4: numero(partes.a1a2a3a4),
         b1b2b3b4: numero(partes.b1b2b3b4),

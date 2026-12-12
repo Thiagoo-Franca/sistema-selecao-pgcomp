@@ -95,10 +95,12 @@ export const NotaDoutorado = pgTable("nota_doutorado", {
 
   msc: numeric("msc", { mode: "number" }), // Nota do mestrado
 
-  areaFormacaoGraduacao: numeric("area_formacao_graduacao", { mode: "number" }), //  Área de formação da graduação
+  areaFormacaoGraduacao: text("area_formacao_graduacao"), // Nome do curso de graduação
+  fatorAreaFormacaoGraduacao: numeric("fator_area_formacao_graduacao", {
+    mode: "number",
+  }),
 
   conceitoCapesMestrado: numeric("conceito_capes_mestrado", { mode: "number" }), // 0,1,2,3,4,5,6,7
-  conceitoCapesMestradoLink: text("conceito_capes_mestrado_link"),
   a1a2a3a4: numeric("a1a2a3a4", { mode: "number" }),
   a1a2a3a4Link: text("a1a2a3a4_link"),
 
@@ -106,6 +108,7 @@ export const NotaDoutorado = pgTable("nota_doutorado", {
   b1b2b3b4Link: text("b1b2b3b4_link"),
 
   notaAnteprojeto: numeric("nota_anteprojeto", { mode: "number" }),
+  anteprojetoLink: text("anteprojeto_link"),
 });
 
 export type InsertNotaDoutorado = typeof NotaDoutorado.$inferInsert;
@@ -114,6 +117,7 @@ export type SelectNotaDoutorado = typeof NotaDoutorado.$inferSelect;
 const candidatoBaseColumns = {
   id: uuid("id").primaryKey().defaultRandom(),
   numeroInscricao: text("numero_inscricao"),
+  dataInscricao: timestamp("data_inscricao"),
   cpf: text("cpf"),
   nome: text("nome").notNull(),
   email: text("email"),

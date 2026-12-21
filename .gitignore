@@ -65,3 +65,4 @@ apps/server/api/index.mjs
 
 # Local architectural work plans
 PLANO-TRABALHO-BACKEND.md
+.env*

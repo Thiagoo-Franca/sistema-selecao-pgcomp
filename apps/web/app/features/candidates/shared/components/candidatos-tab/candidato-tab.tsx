@@ -1,7 +1,6 @@
 import CandidatosTabLoading from "./candidatos-tab-loading"
 import CandidatosTabError from "./candidatos-tab-error"
 import { HomeTableCandidatos } from "."
-import { TabsContent } from "../../../../../shared/ui/tabs"
 import ProfessoresTab from "./professores-tab"
 import { PaginationControls } from "@/shared/ui/pagination-controls"
 import { useUser } from "@/features/auth"
@@ -189,5 +188,5 @@ export function CandidatosTab({
     )
   }
 
-  return <TabsContent value={tabValue}><div ref={listRef}>{renderContent()}</div></TabsContent>
+  return <div ref={listRef}>{renderContent()}</div>
 }

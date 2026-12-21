@@ -22,22 +22,67 @@ import type {
   UpdateNotaDoutoradoInput,
   UpdateNotaMestradoInput,
 } from "./nota.schema.js";
+import {
+  bloqueioAuditoria,
+  podeSalvarAvaliacao,
+  registraNovaAvaliacao,
+  resultadoAvaliacaoDoutorado,
+  resultadoAvaliacaoMestrado,
+  type BloqueioAuditoria,
+  type ResultadoAvaliacao,
+} from "./nota.fluxo.js";
 
-type UpdateNotaError = { type: "database_error"; error: unknown };
+export type UpdateNotaError =
+  | { type: "candidato_not_found" }
+  | { type: "apenas_avaliador" }
+  | { type: "database_error"; error: unknown };
+
+export type ConfirmarAuditoriaError =
+  | { type: "candidato_not_found" }
+  | { type: BloqueioAuditoria }
+  | { type: "database_error"; error: unknown };
+
+type NotaAvaliada<TNota> = { nota: TNota; resultado: ResultadoAvaliacao };
 
 const numero = (value: number | null | undefined) =>
   paraNumeroSeguro(value ?? undefined);
+
+// Avaliação nova: grava as partes, recalcula e desfaz uma auditoria anterior.
+const camposNovaAvaliacao = (
+  notaFinal: number,
+  usuarioId: string,
+  now: Date,
+) => ({
+  avaliado: true,
+  notaFinal,
+  formulaVersion: 1,
+  avaliadoEm: now,
+  avaliadoPorId: usuarioId,
+  auditado: false,
+  auditadoEm: null,
+  auditadoPorId: null,
+  updatedAt: now,
+});
+
+const camposAuditoria = (usuarioId: string, now: Date) => ({
+  auditado: true,
+  auditadoEm: now,
+  auditadoPorId: usuarioId,
+  updatedAt: now,
+});
 
 export const updateNotaMestrado = async (
   c: Context<{ Variables: AppVariables }>,
   idCandidato: string,
   body: UpdateNotaMestradoInput,
-): Promise<AppResult<SelectNotaMestrado | null, UpdateNotaError>> => {
+): Promise<
+  AppResult<NotaAvaliada<SelectNotaMestrado>, UpdateNotaError>
+> => {
   const db = c.get("db");
   const usuario = getUsuarioAutenticado(c);
 
   try {
-    const nota = await db.transaction(async (tx) => {
+    return await db.transaction(async (tx) => {
       const [candidato] = await tx
         .select({
           avaliadorId: CandidatoMestrado.avaliadorId,
@@ -49,7 +94,10 @@ export const updateNotaMestrado = async (
         .for("update");
 
       if (!candidato || !podeAcessarCandidato(usuario, candidato)) {
-        return null;
+        return err({ type: "candidato_not_found" });
+      }
+      if (!podeSalvarAvaliacao(usuario, candidato)) {
+        return err({ type: "apenas_avaliador" });
       }
 
       const [atual] = await tx
@@ -60,7 +108,7 @@ export const updateNotaMestrado = async (
         .for("update");
 
       const partes = { ...atual, ...body };
-      const { pontuacao } = calcularMestradoNota({
+      const calculo = calcularMestradoNota({
         grad: numero(partes.grad),
         area: numero(partes.area),
         enade: numero(partes.enade),
@@ -72,16 +120,15 @@ export const updateNotaMestrado = async (
         disciplinaPosCapes3a5: numero(partes.disciplinaPosCapes3a5),
         notaEtapaII: numero(partes.notaEtapaII),
       });
+      const resultado = resultadoAvaliacaoMestrado(calculo, partes.notaEtapaII);
 
-      const now = new Date();
+      if (atual && !registraNovaAvaliacao(atual, body)) {
+        return ok({ nota: atual, resultado });
+      }
+
       const values = {
         ...body,
-        avaliado: true,
-        notaFinal: pontuacao,
-        formulaVersion: 1,
-        avaliadoEm: now,
-        avaliadoPorId: usuario.id,
-        updatedAt: now,
+        ...camposNovaAvaliacao(calculo.pontuacao, usuario.id, new Date()),
       };
 
       const [salva] = await tx
@@ -93,12 +140,10 @@ export const updateNotaMestrado = async (
         })
         .returning();
 
-      return salva;
+      return ok({ nota: salva, resultado });
     });
-
-    return ok(nota ?? null);
   } catch (error) {
-    console.error(
+    logDatabaseError(
       `Error updating nota mestrado for candidato ID ${idCandidato}:`,
       error,
     );
@@ -110,12 +155,14 @@ export const updateNotaDoutorado = async (
   c: Context<{ Variables: AppVariables }>,
   idCandidato: string,
   body: UpdateNotaDoutoradoInput,
-): Promise<AppResult<SelectNotaDoutorado | null, UpdateNotaError>> => {
+): Promise<
+  AppResult<NotaAvaliada<SelectNotaDoutorado>, UpdateNotaError>
+> => {
   const db = c.get("db");
   const usuario = getUsuarioAutenticado(c);
 
   try {
-    const nota = await db.transaction(async (tx) => {
+    return await db.transaction(async (tx) => {
       const [candidato] = await tx
         .select({
           avaliadorId: CandidatoDoutorado.avaliadorId,
@@ -127,7 +174,10 @@ export const updateNotaDoutorado = async (
         .for("update");
 
       if (!candidato || !podeAcessarCandidato(usuario, candidato)) {
-        return null;
+        return err({ type: "candidato_not_found" });
+      }
+      if (!podeSalvarAvaliacao(usuario, candidato)) {
+        return err({ type: "apenas_avaliador" });
       }
 
       const [atual] = await tx
@@ -138,7 +188,7 @@ export const updateNotaDoutorado = async (
         .for("update");
 
       const partes = { ...atual, ...body };
-      const { pontuacao } = calcularDoutoradoNota({
+      const calculo = calcularDoutoradoNota({
         msc: numero(partes.msc),
         fatorAreaFormacaoGraduacao: numero(partes.fatorAreaFormacaoGraduacao),
         conceitoCapesMestrado: numero(partes.conceitoCapesMestrado),
@@ -146,37 +196,134 @@ export const updateNotaDoutorado = async (
         b1b2b3b4: numero(partes.b1b2b3b4),
         notaAnteprojeto: numero(partes.notaAnteprojeto),
       });
+      const resultado = resultadoAvaliacaoDoutorado(
+        calculo,
+        partes.notaAnteprojeto,
+      );
 
-      const now = new Date();
+      if (atual && !registraNovaAvaliacao(atual, body)) {
+        return ok({ nota: atual, resultado });
+      }
+
       const values = {
         ...body,
-        avaliado: true,
-        notaFinal: pontuacao,
-        formulaVersion: 1,
-        avaliadoEm: now,
-        avaliadoPorId: usuario.id,
-        updatedAt: now,
+        ...camposNovaAvaliacao(calculo.pontuacao, usuario.id, new Date()),
       };
 
       const [salva] = await tx
         .insert(NotaDoutorado)
-        .values({
-          idCandidato,
-          ...values,
-        })
+        .values({ idCandidato, ...values })
         .onConflictDoUpdate({
           target: NotaDoutorado.idCandidato,
           set: values,
         })
         .returning();
 
-      return salva;
+      return ok({ nota: salva, resultado });
     });
-
-    return ok(nota ?? null);
   } catch (error) {
     logDatabaseError(
       `Error updating nota doutorado for candidato ID ${idCandidato}:`,
+      error,
+    );
+    return err({ type: "database_error", error });
+  }
+};
+
+export const confirmarAuditoriaMestrado = async (
+  c: Context<{ Variables: AppVariables }>,
+  idCandidato: string,
+): Promise<AppResult<SelectNotaMestrado, ConfirmarAuditoriaError>> => {
+  const db = c.get("db");
+  const usuario = getUsuarioAutenticado(c);
+
+  try {
+    return await db.transaction(async (tx) => {
+      const [candidato] = await tx
+        .select({
+          avaliadorId: CandidatoMestrado.avaliadorId,
+          auditorId: CandidatoMestrado.auditorId,
+        })
+        .from(CandidatoMestrado)
+        .where(eq(CandidatoMestrado.id, idCandidato))
+        .limit(1)
+        .for("update");
+
+      if (!candidato || !podeAcessarCandidato(usuario, candidato)) {
+        return err({ type: "candidato_not_found" });
+      }
+
+      const [nota] = await tx
+        .select()
+        .from(NotaMestrado)
+        .where(eq(NotaMestrado.idCandidato, idCandidato))
+        .limit(1)
+        .for("update");
+
+      const bloqueio = bloqueioAuditoria(usuario, candidato, nota);
+      if (bloqueio) return err({ type: bloqueio });
+
+      const [auditada] = await tx
+        .update(NotaMestrado)
+        .set(camposAuditoria(usuario.id, new Date()))
+        .where(eq(NotaMestrado.idCandidato, idCandidato))
+        .returning();
+
+      return ok(auditada);
+    });
+  } catch (error) {
+    logDatabaseError(
+      `Error confirming auditoria mestrado for candidato ID ${idCandidato}:`,
+      error,
+    );
+    return err({ type: "database_error", error });
+  }
+};
+
+export const confirmarAuditoriaDoutorado = async (
+  c: Context<{ Variables: AppVariables }>,
+  idCandidato: string,
+): Promise<AppResult<SelectNotaDoutorado, ConfirmarAuditoriaError>> => {
+  const db = c.get("db");
+  const usuario = getUsuarioAutenticado(c);
+
+  try {
+    return await db.transaction(async (tx) => {
+      const [candidato] = await tx
+        .select({
+          avaliadorId: CandidatoDoutorado.avaliadorId,
+          auditorId: CandidatoDoutorado.auditorId,
+        })
+        .from(CandidatoDoutorado)
+        .where(eq(CandidatoDoutorado.id, idCandidato))
+        .limit(1)
+        .for("update");
+
+      if (!candidato || !podeAcessarCandidato(usuario, candidato)) {
+        return err({ type: "candidato_not_found" });
+      }
+
+      const [nota] = await tx
+        .select()
+        .from(NotaDoutorado)
+        .where(eq(NotaDoutorado.idCandidato, idCandidato))
+        .limit(1)
+        .for("update");
+
+      const bloqueio = bloqueioAuditoria(usuario, candidato, nota);
+      if (bloqueio) return err({ type: bloqueio });
+
+      const [auditada] = await tx
+        .update(NotaDoutorado)
+        .set(camposAuditoria(usuario.id, new Date()))
+        .where(eq(NotaDoutorado.idCandidato, idCandidato))
+        .returning();
+
+      return ok(auditada);
+    });
+  } catch (error) {
+    logDatabaseError(
+      `Error confirming auditoria doutorado for candidato ID ${idCandidato}:`,
       error,
     );
     return err({ type: "database_error", error });

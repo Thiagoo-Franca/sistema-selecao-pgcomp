@@ -1,4 +1,4 @@
-import { Button } from "@/shared/ui/button"
+import type { ReactNode } from "react"
 import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend } from "@/shared/ui/field"
 import { Input } from "@/shared/ui/input"
 import {
@@ -40,7 +40,8 @@ interface FormsAvaliacaoDoutoradoProps {
   register: UseFormRegister<CandidatoDoutoradoNota>
   control: Control<CandidatoDoutoradoNota>
   errors: FieldErrors<any>
-  isSubmitting: boolean
+  somenteLeitura: boolean
+  acoes: ReactNode
   nota: number
   isAdmin: boolean
   teachersData: any[]
@@ -56,7 +57,8 @@ export default function FormsAvaliacaoDoutorado({
   register,
   control,
   errors,
-  isSubmitting,
+  somenteLeitura,
+  acoes,
   nota,
   isAdmin,
   teachersData,
@@ -68,6 +70,13 @@ export default function FormsAvaliacaoDoutorado({
 }: FormsAvaliacaoDoutoradoProps) {
   return (
     <form className="container mx-auto flex flex-col gap-y-3" onSubmit={handleSubmit(onSubmit)}>
+      {somenteLeitura && (
+        <p className="rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-800">
+          Você é o auditor deste candidato: confira a avaliação e confirme a auditoria no final da
+          página. Os campos ficam somente leitura.
+        </p>
+      )}
+      <fieldset disabled={somenteLeitura} className="contents">
       <FieldLegend className="font-bold text-muted-foreground">Avaliadores</FieldLegend>
       <div className="grid w-full grid-cols-1 gap-4 px-2 md:grid-cols-3">
         <AvaliadorField
@@ -386,6 +395,7 @@ export default function FormsAvaliacaoDoutorado({
           />
         </Field>
       </div>
+      </fieldset>
       <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
         {/* Prévia Nota */}
         <Field className="flex flex-col gap-4">
@@ -398,13 +408,7 @@ export default function FormsAvaliacaoDoutorado({
           >{`NOTA FINAL (PRÉVIA): ${nota.toFixed(2)}`}</FieldLabel>
         </Field>
 
-        <Button
-          type="submit"
-          className="col-span-3 my-2 w-full max-w-[400px] rounded-[8px] bg-green-500 p-2 text-white hover:bg-green-600"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? "Salvando..." : "Salvar Avaliação"}
-        </Button>
+        {acoes}
       </div>
       <hr className="my-4" />
       <FieldDescription className="text-sm text-muted-foreground">

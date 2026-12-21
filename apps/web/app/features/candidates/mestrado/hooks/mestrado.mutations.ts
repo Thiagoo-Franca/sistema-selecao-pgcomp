@@ -45,10 +45,6 @@ export const useUpdateCandidatoMestrado = () => {
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["candidatos"] })
       queryClient.invalidateQueries({ queryKey: ["candidatoMestrado", variables.id] })
-      toast.success("Candidato de mestrado atualizado com sucesso!")
-    },
-    onError: (error) => {
-      toast.error(`Erro ao atualizar candidato de mestrado: ${error.message}`)
     },
   })
 }
@@ -67,10 +63,6 @@ export const useUpdateCandidatoMestradoNota = () => {
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["candidatos"] })
       queryClient.invalidateQueries({ queryKey: ["candidatoMestrado", variables.id] })
-      toast.success("Nota do candidato de mestrado atualizada com sucesso!")
-    },
-    onError: (error) => {
-      toast.error(`Erro ao atualizar nota do candidato de mestrado: ${error.message}`)
     },
   })
 }
@@ -92,6 +84,23 @@ export const useDeleteCandidatoMestrado = (id: string | number) => {
     },
     onError: (error) => {
       toast.error(`Erro ao deletar candidato de mestrado: ${error.message}`)
+    },
+  })
+}
+
+export const useConfirmarAuditoriaMestrado = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const response = await apiClient.candidato.mestrado[":id"].auditoria.$post({
+        param: { id },
+      })
+      return rpcReturn(response)
+    },
+    onSuccess: (_data, id) => {
+      queryClient.invalidateQueries({ queryKey: ["candidatos"] })
+      queryClient.invalidateQueries({ queryKey: ["candidatoMestrado", id] })
     },
   })
 }

@@ -60,7 +60,7 @@ export const updateNotaMestrado = async (
         .for("update");
 
       const partes = { ...atual, ...body };
-      const { pontuacao } = calcularMestradoNota({
+      const { pontuacao, aprovado } = calcularMestradoNota({
         grad: numero(partes.grad),
         area: numero(partes.area),
         enade: numero(partes.enade),
@@ -92,6 +92,11 @@ export const updateNotaMestrado = async (
           set: values,
         })
         .returning();
+
+      await tx
+        .update(CandidatoMestrado)
+        .set({ aprovado })
+        .where(eq(CandidatoMestrado.id, idCandidato));
 
       return salva;
     });
@@ -138,7 +143,7 @@ export const updateNotaDoutorado = async (
         .for("update");
 
       const partes = { ...atual, ...body };
-      const { pontuacao } = calcularDoutoradoNota({
+      const { pontuacao, aprovado } = calcularDoutoradoNota({
         msc: numero(partes.msc),
         fatorAreaFormacaoGraduacao: numero(partes.fatorAreaFormacaoGraduacao),
         conceitoCapesMestrado: numero(partes.conceitoCapesMestrado),
@@ -169,6 +174,11 @@ export const updateNotaDoutorado = async (
           set: values,
         })
         .returning();
+
+      await tx
+        .update(CandidatoDoutorado)
+        .set({ aprovado })
+        .where(eq(CandidatoDoutorado.id, idCandidato));
 
       return salva;
     });

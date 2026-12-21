@@ -133,6 +133,7 @@ const candidatoBaseColumns = {
   gruLink: text("gru_link"), // Link para PDF do GRU pago
 
   homologa: boolean("homologa"),
+  aprovado: boolean("aprovado"),
   especiais: boolean("especiais"),
   cotas: boolean("cotas"),
   supra: boolean("supra"),

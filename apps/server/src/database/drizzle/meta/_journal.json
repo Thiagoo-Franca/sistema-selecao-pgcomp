@@ -57,6 +57,13 @@
       "when": 1797035357621,
       "tag": "0007_update_doutorado_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797035357622,
+      "tag": "0008_add_aprovado",
+      "breakpoints": true
     }
   ]
 }

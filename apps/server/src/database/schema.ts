@@ -38,6 +38,8 @@ export const NotaMestrado = pgTable("nota_mestrado", {
   avaliadoPorId: uuid("avaliado_por_id").references(() => Users.id, {
     onDelete: "set null",
   }),
+  aprovadosEtapaI: boolean("aprovados_etapa_i"),
+  aprovadoEtapaII: boolean("aprovado_etapa_ii"),
   auditado: boolean("auditado").notNull().default(false),
   auditadoEm: timestamp("auditado_em"),
   auditadoPorId: uuid("auditado_por_id").references(() => Users.id, {
@@ -94,6 +96,8 @@ export const NotaDoutorado = pgTable("nota_doutorado", {
   avaliadoPorId: uuid("avaliado_por_id").references(() => Users.id, {
     onDelete: "set null",
   }),
+  aprovadosEtapaI: boolean("aprovados_etapa_i"),
+  aprovadoEtapaII: boolean("aprovado_etapa_ii"),
   auditado: boolean("auditado").notNull().default(false),
   auditadoEm: timestamp("auditado_em"),
   auditadoPorId: uuid("auditado_por_id").references(() => Users.id, {
@@ -143,7 +147,6 @@ const candidatoBaseColumns = {
   gruLink: text("gru_link"), // Link para PDF do GRU pago
 
   homologa: boolean("homologa"),
-  aprovado: boolean("aprovado"),
   especiais: boolean("especiais"),
   cotas: boolean("cotas"),
   supra: boolean("supra"),

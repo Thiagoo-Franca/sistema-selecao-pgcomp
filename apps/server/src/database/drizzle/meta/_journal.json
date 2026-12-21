@@ -71,6 +71,13 @@
       "when": 1797035357623,
       "tag": "0009_add_aprovado",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797035357624,
+      "tag": "0010_move_stage_approval_to_notes",
+      "breakpoints": true
     }
   ]
 }

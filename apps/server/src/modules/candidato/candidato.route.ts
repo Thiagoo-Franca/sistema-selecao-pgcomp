@@ -19,6 +19,14 @@ import {
   updateNotaDoutoradoSchema,
   updateNotaMestrado,
   updateNotaMestradoSchema,
+  updateNotaMestradoEtapaI,
+  updateNotaMestradoEtapaISchema,
+  updateNotaMestradoEtapaII,
+  updateNotaMestradoEtapaIISchema,
+  updateNotaDoutoradoEtapaI,
+  updateNotaDoutoradoEtapaISchema,
+  updateNotaDoutoradoEtapaII,
+  updateNotaDoutoradoEtapaIISchema,
   type ConfirmarAuditoriaError,
   type UpdateNotaError,
 } from "../nota/index.js";
@@ -38,6 +46,14 @@ const erroAvaliacao = (error: UpdateNotaError) =>
     .with(
       { type: "apenas_avaliador" },
       () => new AppError(403, "Apenas o avaliador do candidato pode salvar a avaliação"),
+    )
+    .with(
+      { type: "etapa_i_pendente" },
+      () => new AppError(409, "A Etapa I ainda não foi enviada"),
+    )
+    .with(
+      { type: "etapa_i_reprovada" },
+      () => new AppError(409, "O candidato foi reprovado na Etapa I"),
     )
     .with({ type: "database_error" }, () => new AppError(500, "Erro ao salvar a avaliação"))
     .exhaustive();
@@ -290,6 +306,62 @@ export const candidatoRoutes = new Hono<{ Variables: AppVariables }>()
       const result = await updateNotaDoutorado(c, id, body);
       if (!result.ok) throw erroAvaliacao(result.error);
 
+      return c.json({ ...result.data.nota, resultado: result.data.resultado });
+    },
+  )
+
+  .patch(
+    "/mestrado/:id/nota/etapa-i",
+    checkRole(["ADMIN", "TEACHER"]),
+    zValidator("param", candidatoIdParamsSchema),
+    zValidator("json", updateNotaMestradoEtapaISchema),
+    async (c) => {
+      const { id } = c.req.valid("param");
+      const body = c.req.valid("json");
+      const result = await updateNotaMestradoEtapaI(c, id, body);
+      if (!result.ok) throw erroAvaliacao(result.error);
+      return c.json({ ...result.data.nota, resultado: result.data.resultado });
+    },
+  )
+
+  .patch(
+    "/mestrado/:id/nota/etapa-ii",
+    checkRole(["ADMIN", "TEACHER"]),
+    zValidator("param", candidatoIdParamsSchema),
+    zValidator("json", updateNotaMestradoEtapaIISchema),
+    async (c) => {
+      const { id } = c.req.valid("param");
+      const body = c.req.valid("json");
+      const result = await updateNotaMestradoEtapaII(c, id, body);
+      if (!result.ok) throw erroAvaliacao(result.error);
+      return c.json({ ...result.data.nota, resultado: result.data.resultado });
+    },
+  )
+
+  .patch(
+    "/doutorado/:id/nota/etapa-i",
+    checkRole(["ADMIN", "TEACHER"]),
+    zValidator("param", candidatoIdParamsSchema),
+    zValidator("json", updateNotaDoutoradoEtapaISchema),
+    async (c) => {
+      const { id } = c.req.valid("param");
+      const body = c.req.valid("json");
+      const result = await updateNotaDoutoradoEtapaI(c, id, body);
+      if (!result.ok) throw erroAvaliacao(result.error);
+      return c.json({ ...result.data.nota, resultado: result.data.resultado });
+    },
+  )
+
+  .patch(
+    "/doutorado/:id/nota/etapa-ii",
+    checkRole(["ADMIN", "TEACHER"]),
+    zValidator("param", candidatoIdParamsSchema),
+    zValidator("json", updateNotaDoutoradoEtapaIISchema),
+    async (c) => {
+      const { id } = c.req.valid("param");
+      const body = c.req.valid("json");
+      const result = await updateNotaDoutoradoEtapaII(c, id, body);
+      if (!result.ok) throw erroAvaliacao(result.error);
       return c.json({ ...result.data.nota, resultado: result.data.resultado });
     },
   )

@@ -27,6 +27,9 @@ interface CandidatosTabProps {
   limit: number
   onPageChange: (page: number) => void
   onLimitChange: (limit: number) => void
+  aprovadosEtapaI?: boolean
+  aprovadoEtapaII?: boolean
+  heteroidentificacao?: boolean
 }
 
 export function CandidatosTab({
@@ -42,6 +45,9 @@ export function CandidatosTab({
   limit,
   onPageChange,
   onLimitChange,
+  aprovadosEtapaI,
+  aprovadoEtapaII,
+  heteroidentificacao,
 }: CandidatosTabProps) {
   const user = useUser().data
   const listRef = useRef<HTMLDivElement>(null)
@@ -57,6 +63,9 @@ export function CandidatosTab({
     search: searchQuery,
     sortBy: orderBy,
     order,
+    aprovadosEtapaI,
+    aprovadoEtapaII,
+    heteroidentificacao,
   })
   const doutoradoQuery = useCandidatosDoutorado({
     page,
@@ -64,6 +73,9 @@ export function CandidatosTab({
     search: searchQuery,
     sortBy: orderBy,
     order,
+    aprovadosEtapaI,
+    aprovadoEtapaII,
+    heteroidentificacao,
   })
   const meusCandidatosQuery = useCandidatesByTeacherId(user?.id ?? 0, {
     page,
@@ -71,6 +83,9 @@ export function CandidatosTab({
     search: searchQuery,
     sortBy: orderBy,
     order,
+    aprovadosEtapaI,
+    aprovadoEtapaII,
+    heteroidentificacao,
   })
   const professoresQuery = useTeachers({
     page,

@@ -7,8 +7,17 @@ import { UploadCandidatos } from "@/features/candidates/shared/components/candid
 import SearchBar from "@/shared/ui/search-bar"
 import { CandidatosTab } from "@/features/candidates/shared/components/candidatos-tab/candidato-tab"
 import { TABS } from "@/shared/lib/constants"
+import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs"
 import { useUser } from "@/features/auth"
+import { Funnel } from "lucide-react"
 import type { Route } from "./+types/dashboard"
+
+const FILTER_TABS = [
+  { value: "todos", label: "Todos" },
+  { value: "aprovados-etapa-i", label: "Aprovados etapa I" },
+  { value: "aprovados-etapa-ii", label: "Aprovados etapa II" },
+  { value: "heteroidentificacao", label: "Lista heteroidentificação" },
+] as const
 
 export const meta: Route.MetaFunction = () => [
   {
@@ -30,6 +39,7 @@ export default function Home() {
   const [urlPage, setUrlPage] = useQueryParamState("page", 1)
   const [limit, setLimit] = useQueryParamState("limit", 10)
   const [, setSearchParams] = useSearchParams()
+  const [filterTab, setFilterTab] = useState<(typeof FILTER_TABS)[number]["value"]>("todos")
 
   // Per-tab page state (keeps professors tab page, resets others on tab switch)
   const [tabPages, setTabPages] = useState<Record<string, number>>({})
@@ -157,10 +167,30 @@ export default function Home() {
         {!!isAdmin && <UploadCandidatos />}
       </div>
 
+      <Tabs value={filterTab} onValueChange={(value) => setFilterTab(value as (typeof FILTER_TABS)[number]["value"])} className="mb-4">
+        <TabsList className="relative flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-full border bg-white p-1 shadow-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex shrink-0 items-center px-2 text-muted-foreground" aria-hidden="true">
+            <Funnel className="h-4 w-4" />
+          </div>
+          {FILTER_TABS.map((tab) => (
+            <TabsTrigger
+              key={tab.value}
+              value={tab.value}
+              className="shrink-0 snap-center whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-blue-600 data-[state=active]:text-white data-[state=active]:shadow-md"
+            >
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+
       <CandidatosTab
         key={currentView.value}
         tabValue={currentView.value}
         type={currentView.type}
+        aprovadosEtapaI={filterTab === "aprovados-etapa-i" ? true : undefined}
+        aprovadoEtapaII={filterTab === "aprovados-etapa-ii" ? true : undefined}
+        heteroidentificacao={filterTab === "heteroidentificacao" ? true : undefined}
         searchQuery={searchQuery}
         orderBy={orderBy}
         order={order}

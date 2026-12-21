@@ -6,7 +6,8 @@ import {
   useCandidatoDoutoradoById,
   useDeleteCandidatoDoutorado,
   useUpdateCandidatoDoutorado,
-  useUpdateCandidatoDoutoradoNota,
+  useUpdateCandidatoDoutoradoNotaEtapaI,
+  useUpdateCandidatoDoutoradoNotaEtapaII,
   useConfirmarAuditoriaDoutorado,
 } from "../hooks"
 import { useTeachersSimplified } from "@/features/users/hooks"
@@ -48,7 +49,8 @@ export default function CandidatoDoutoradoPage() {
   const deleteCandidatoMutation = useDeleteCandidatoDoutorado(id ?? "")
   const teachers = useTeachersSimplified()
   const updateCandidatoMutation = useUpdateCandidatoDoutorado()
-  const updateNotaMutation = useUpdateCandidatoDoutoradoNota()
+  const updateNotaEtapaIMutation = useUpdateCandidatoDoutoradoNotaEtapaI()
+  const updateNotaEtapaIIMutation = useUpdateCandidatoDoutoradoNotaEtapaII()
   const confirmarAuditoriaMutation = useConfirmarAuditoriaDoutorado()
 
   const navigate = useNavigate()
@@ -167,48 +169,50 @@ export default function CandidatoDoutoradoPage() {
     if (!id) return
 
     try {
-      const resultados = await Promise.allSettled([
-        updateCandidatoMutation.mutateAsync({
-          id,
-          body: {
-            areaPgcomp: dados.areaPgcomp ?? undefined,
-            avaliadorId: dados.avaliadorId || undefined,
-            auditorId: dados.auditorId || undefined,
-            solicitouIsencaoTaxaInscricao: dados.solicitouIsencaoTaxaInscricao ?? undefined,
-            isencaoAprovada: dados.isencaoAprovada ?? undefined,
-            gru: dados.gru || undefined,
-            homologa: dados.homologa ?? undefined,
-            orientadorMestrado: dados.orientadorMestrado ?? undefined,
-            primeiraOpcaoOrientador: dados.primeiraOpcaoOrientador ?? undefined,
-            segundaOpcaoOrientador: dados.segundaOpcaoOrientador ?? undefined,
-            terceiraOpcaoOrientador: dados.terceiraOpcaoOrientador ?? undefined,
-            cidadeMestrado: dados.cidadeMestrado ?? undefined,
-            nomeUniversidadeMestrado: dados.nomeUniversidadeMestrado ?? undefined,
-            nomeCursoMestrado: dados.nomeCursoMestrado ?? undefined,
-            especiais: dados.especiais ?? undefined,
-            cotas: dados.cotas ?? undefined,
-            supra: dados.supra ?? undefined,
-          },
-        }),
-        updateNotaMutation.mutateAsync({
-          id,
-          body: {
-            msc: dados.msc ?? null,
-            areaFormacaoGraduacao: dados.areaFormacaoGraduacao ?? null,
-            fatorAreaFormacaoGraduacao: dados.fatorAreaFormacaoGraduacao ?? null,
-            a1a2a3a4: dados.a1a2a3a4 ?? null,
-            b1b2b3b4: dados.b1b2b3b4 ?? null,
-            conceitoCapesMestrado: dados.conceitoCapesMestrado ?? null,
-            notaAnteprojeto: dados.notaAnteprojeto ?? null,
-          },
-        }),
-      ])
+      await updateCandidatoMutation.mutateAsync({
+        id,
+        body: {
+          areaPgcomp: dados.areaPgcomp ?? undefined,
+          avaliadorId: dados.avaliadorId || undefined,
+          auditorId: dados.auditorId || undefined,
+          solicitouIsencaoTaxaInscricao: dados.solicitouIsencaoTaxaInscricao ?? undefined,
+          isencaoAprovada: dados.isencaoAprovada ?? undefined,
+          gru: dados.gru || undefined,
+          homologa: dados.homologa ?? undefined,
+          orientadorMestrado: dados.orientadorMestrado ?? undefined,
+          primeiraOpcaoOrientador: dados.primeiraOpcaoOrientador ?? undefined,
+          segundaOpcaoOrientador: dados.segundaOpcaoOrientador ?? undefined,
+          terceiraOpcaoOrientador: dados.terceiraOpcaoOrientador ?? undefined,
+          cidadeMestrado: dados.cidadeMestrado ?? undefined,
+          nomeUniversidadeMestrado: dados.nomeUniversidadeMestrado ?? undefined,
+          nomeCursoMestrado: dados.nomeCursoMestrado ?? undefined,
+          especiais: dados.especiais ?? undefined,
+          cotas: dados.cotas ?? undefined,
+          supra: dados.supra ?? undefined,
+        },
+      })
 
-      const [candidatoSalvo, notaSalva] = resultados
-      if (candidatoSalvo.status === "rejected") throw candidatoSalvo.reason
-      if (notaSalva.status === "rejected") throw notaSalva.reason
+      const etapaI = (await updateNotaEtapaIMutation.mutateAsync({
+        id,
+        body: {
+          msc: dados.msc ?? 0,
+          areaFormacaoGraduacao: dados.areaFormacaoGraduacao ?? null,
+          fatorAreaFormacaoGraduacao: dados.fatorAreaFormacaoGraduacao ?? 0,
+          a1a2a3a4: dados.a1a2a3a4 ?? 0,
+          b1b2b3b4: dados.b1b2b3b4 ?? 0,
+          conceitoCapesMestrado: dados.conceitoCapesMestrado ?? 0,
+        },
+      })) as { resultado: { etapa: "I" | "II"; aprovado: boolean | null; nota: number } }
 
-      toast.success(mensagemResultado(notaSalva.value.resultado))
+      if (typeof dados.notaAnteprojeto === "number" && !Number.isNaN(dados.notaAnteprojeto)) {
+        const etapaII = (await updateNotaEtapaIIMutation.mutateAsync({
+          id,
+          body: { notaAnteprojeto: dados.notaAnteprojeto },
+        })) as { resultado: { etapa: "I" | "II"; aprovado: boolean | null; nota: number } }
+        toast.success(mensagemResultado(etapaII.resultado))
+      } else {
+        toast.success(mensagemResultado(etapaI.resultado))
+      }
       navigate("/dashboard")
     } catch (error) {
       toast.error("Não foi possível salvar a avaliação.", {

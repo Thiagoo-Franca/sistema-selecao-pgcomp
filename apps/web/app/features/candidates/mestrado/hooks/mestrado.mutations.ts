@@ -67,6 +67,55 @@ export const useUpdateCandidatoMestradoNota = () => {
   })
 }
 
+export const useUpdateCandidatoMestradoNotaEtapaI = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (data: {
+      id: string | number
+      body: {
+        grad: number
+        area: number
+        enade: number
+        a1a2a3a4: number
+        b1b2b3b4: number
+        icIt: number
+        poscomp: number
+        disciplinaPosCapes6Mais: number
+        disciplinaPosCapes3a5: number
+      }
+    }) => {
+      const response = await apiClient.candidato.mestrado[":id"].nota["etapa-i"].$patch({
+        param: { id: String(data.id) },
+        json: data.body,
+      })
+      return rpcReturn(response)
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["candidatos"] })
+      queryClient.invalidateQueries({ queryKey: ["candidatoMestrado", variables.id] })
+    },
+  })
+}
+
+export const useUpdateCandidatoMestradoNotaEtapaII = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (data: { id: string | number; body: { notaEtapaII: number } }) => {
+      const response = await apiClient.candidato.mestrado[":id"].nota["etapa-ii"].$patch({
+        param: { id: String(data.id) },
+        json: data.body,
+      })
+      return rpcReturn(response)
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["candidatos"] })
+      queryClient.invalidateQueries({ queryKey: ["candidatoMestrado", variables.id] })
+    },
+  })
+}
+
 export const useDeleteCandidatoMestrado = (id: string | number) => {
   const queryClient = useQueryClient()
 

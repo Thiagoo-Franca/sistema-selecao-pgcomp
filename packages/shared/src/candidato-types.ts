@@ -17,6 +17,7 @@ export type CandidatoResumo = {
   auditor: string | null;
   avaliado: boolean;
   aprovado: boolean | null;
+  auditado: boolean;
   area1: string | null;
   area2: string | null;
 };

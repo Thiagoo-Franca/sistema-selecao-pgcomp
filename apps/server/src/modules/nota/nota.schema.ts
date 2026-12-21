@@ -11,6 +11,9 @@ export const notaMestradoInputSchema = createInsertSchema(NotaMestrado)
     formulaVersion: true,
     avaliadoEm: true,
     avaliadoPorId: true,
+    auditado: true,
+    auditadoEm: true,
+    auditadoPorId: true,
     createdAt: true,
     updatedAt: true,
   })
@@ -25,6 +28,9 @@ export const notaDoutoradoInputSchema = createInsertSchema(NotaDoutorado)
     formulaVersion: true,
     avaliadoEm: true,
     avaliadoPorId: true,
+    auditado: true,
+    auditadoEm: true,
+    auditadoPorId: true,
     createdAt: true,
     updatedAt: true,
   })
@@ -41,7 +47,7 @@ export const updateNotaMestradoSchema = z.object({
   disciplinaPosCapes6Mais: z.number().nullable().optional(),
   disciplinaPosCapes3a5: z.number().nullable().optional(),
   notaEtapaII: z.number().nullable().optional(),
-});
+}).strict();
 
 export const updateNotaDoutoradoSchema = z.object({
   msc: z.number().nullable().optional(),
@@ -51,7 +57,7 @@ export const updateNotaDoutoradoSchema = z.object({
   a1a2a3a4: z.number().nullable().optional(),
   b1b2b3b4: z.number().nullable().optional(),
   notaAnteprojeto: z.number().nullable().optional(),
-});
+}).strict();
 
 export type UpdateNotaMestradoInput = z.infer<
   typeof updateNotaMestradoSchema

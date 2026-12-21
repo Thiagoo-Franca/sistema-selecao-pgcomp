@@ -4,6 +4,17 @@ import { LABELS, LABELS_DOUTORADO } from "@/shared/lib/constants"
 import { capitalizarNomeCompleto } from "@/shared/lib/format"
 import { ChevronUp } from "lucide-react"
 import type { CandidatoHome } from "@/types"
+import {
+  STATUS_AVALIACAO_LABEL,
+  statusAvaliacao,
+  type StatusAvaliacao,
+} from "@/features/candidates/shared/lib/fluxo-avaliacao"
+
+const STATUS_COR: Record<StatusAvaliacao, string> = {
+  pendente: "text-red-600",
+  avaliado: "text-amber-600",
+  auditado: "text-green-600",
+}
 import { handleSort } from "@/shared/lib/helpers"
 
 interface HomeTableCandidatosProps {
@@ -84,9 +95,9 @@ export function HomeTableCandidatos({
                 {candidato.email}
               </div>
               <div
-                className={`col-span-1 flex min-w-0 items-center justify-center text-sm ${candidato.avaliado ? "text-green-600" : "text-red-600"}`}
+                className={`col-span-1 flex items-center justify-center text-center text-sm ${STATUS_COR[statusAvaliacao(candidato)]}`}
               >
-                {candidato.avaliado ? "Sim" : "Não"}
+                {STATUS_AVALIACAO_LABEL[statusAvaliacao(candidato)]}
               </div>
               <div className="col-span-1 flex min-w-0 items-center break-words text-sm leading-snug text-neutral-500">
                 {candidato.area1}

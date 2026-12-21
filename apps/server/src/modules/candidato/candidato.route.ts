@@ -13,10 +13,14 @@ import {
   uploadCandidatosMestradoSchema,
 } from "../importacao/index.js";
 import {
+  confirmarAuditoriaDoutorado,
+  confirmarAuditoriaMestrado,
   updateNotaDoutorado,
   updateNotaDoutoradoSchema,
   updateNotaMestrado,
   updateNotaMestradoSchema,
+  type ConfirmarAuditoriaError,
+  type UpdateNotaError,
 } from "../nota/index.js";
 import { AppError } from "../../error.js";
 import { checkRole } from "../auth/index.js";
@@ -27,6 +31,38 @@ import { uploadCandidatosDoutoradoSchema } from "../importacao/importacao.schema
 const candidatoIdParamsSchema = z.object({
   id: z.string().uuid(),
 });
+
+const erroAvaliacao = (error: UpdateNotaError) =>
+  match(error)
+    .with({ type: "candidato_not_found" }, () => new AppError(404, "Candidato não encontrado"))
+    .with(
+      { type: "apenas_avaliador" },
+      () => new AppError(403, "Apenas o avaliador do candidato pode salvar a avaliação"),
+    )
+    .with({ type: "database_error" }, () => new AppError(500, "Erro ao salvar a avaliação"))
+    .exhaustive();
+
+const erroAuditoria = (error: ConfirmarAuditoriaError) =>
+  match(error)
+    .with({ type: "candidato_not_found" }, () => new AppError(404, "Candidato não encontrado"))
+    .with(
+      { type: "apenas_auditor" },
+      () => new AppError(403, "Apenas o auditor do candidato pode confirmar a auditoria"),
+    )
+    .with(
+      { type: "avaliacao_pendente" },
+      () => new AppError(409, "A auditoria só pode ser confirmada depois que a avaliação for concluída"),
+    )
+    .with(
+      { type: "auditoria_ja_confirmada" },
+      () => new AppError(409, "A auditoria deste candidato já foi confirmada"),
+    )
+    .with(
+      { type: "auditor_e_avaliador" },
+      () => new AppError(409, "Quem avaliou o candidato não pode confirmar a auditoria"),
+    )
+    .with({ type: "database_error" }, () => new AppError(500, "Erro ao confirmar a auditoria"))
+    .exhaustive();
 
 export const candidatoRoutes = new Hono<{ Variables: AppVariables }>()
   // GETS
@@ -234,23 +270,12 @@ export const candidatoRoutes = new Hono<{ Variables: AppVariables }>()
     zValidator("param", candidatoIdParamsSchema),
     zValidator("json", updateNotaMestradoSchema),
     async (c) => {
-      const id = c.req.param("id");
+      const { id } = c.req.valid("param");
       const body = c.req.valid("json");
       const result = await updateNotaMestrado(c, id, body);
+      if (!result.ok) throw erroAvaliacao(result.error);
 
-      if (!result.ok) {
-        console.error(
-          `Error updating mestrado candidato nota with ID ${id}:`,
-          result.error,
-        );
-        throw new AppError(500, "Erro ao atualizar nota do candidato");
-      }
-
-      if (!result.data) {
-        throw new AppError(404, "Nota do candidato não encontrada");
-      }
-
-      return c.json(result.data);
+      return c.json({ ...result.data.nota, resultado: result.data.resultado });
     },
   )
 
@@ -260,26 +285,36 @@ export const candidatoRoutes = new Hono<{ Variables: AppVariables }>()
     zValidator("param", candidatoIdParamsSchema),
     zValidator("json", updateNotaDoutoradoSchema),
     async (c) => {
-      const id = c.req.param("id");
+      const { id } = c.req.valid("param");
       const body = c.req.valid("json");
       const result = await updateNotaDoutorado(c, id, body);
+      if (!result.ok) throw erroAvaliacao(result.error);
 
-      if (!result.ok) {
-        console.error(
-          `Error updating doutorado candidato nota with ID ${id}:`,
-          result.error,
-        );
-        throw match(result.error)
-          .with(
-            { type: "database_error" },
-            () => new AppError(500, "Erro ao atualizar nota do candidato"),
-          )
-          .exhaustive();
-      }
+      return c.json({ ...result.data.nota, resultado: result.data.resultado });
+    },
+  )
 
-      if (!result.data) {
-        throw new AppError(404, "Nota do candidato não encontrada");
-      }
+  .post(
+    "/mestrado/:id/auditoria",
+    checkRole(["ADMIN", "TEACHER"]),
+    zValidator("param", candidatoIdParamsSchema),
+    async (c) => {
+      const { id } = c.req.valid("param");
+      const result = await confirmarAuditoriaMestrado(c, id);
+      if (!result.ok) throw erroAuditoria(result.error);
+
+      return c.json(result.data);
+    },
+  )
+
+  .post(
+    "/doutorado/:id/auditoria",
+    checkRole(["ADMIN", "TEACHER"]),
+    zValidator("param", candidatoIdParamsSchema),
+    async (c) => {
+      const { id } = c.req.valid("param");
+      const result = await confirmarAuditoriaDoutorado(c, id);
+      if (!result.ok) throw erroAuditoria(result.error);
 
       return c.json(result.data);
     },

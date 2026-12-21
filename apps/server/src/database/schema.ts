@@ -38,6 +38,11 @@ export const NotaMestrado = pgTable("nota_mestrado", {
   avaliadoPorId: uuid("avaliado_por_id").references(() => Users.id, {
     onDelete: "set null",
   }),
+  auditado: boolean("auditado").notNull().default(false),
+  auditadoEm: timestamp("auditado_em"),
+  auditadoPorId: uuid("auditado_por_id").references(() => Users.id, {
+    onDelete: "set null",
+  }),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 
@@ -87,6 +92,11 @@ export const NotaDoutorado = pgTable("nota_doutorado", {
   formulaVersion: integer("formula_version").notNull().default(1),
   avaliadoEm: timestamp("avaliado_em"),
   avaliadoPorId: uuid("avaliado_por_id").references(() => Users.id, {
+    onDelete: "set null",
+  }),
+  auditado: boolean("auditado").notNull().default(false),
+  auditadoEm: timestamp("auditado_em"),
+  auditadoPorId: uuid("auditado_por_id").references(() => Users.id, {
     onDelete: "set null",
   }),
 

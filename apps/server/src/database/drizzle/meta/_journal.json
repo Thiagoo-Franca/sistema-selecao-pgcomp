@@ -62,7 +62,14 @@
       "idx": 8,
       "version": "7",
       "when": 1797035357622,
-      "tag": "0008_add_aprovado",
+      "tag": "0008_add_auditoria_nota",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797035357623,
+      "tag": "0009_add_aprovado",
       "breakpoints": true
     }
   ]

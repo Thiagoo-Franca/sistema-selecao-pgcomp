@@ -20,6 +20,9 @@ export type CandidatoMestradoNota = {
   notaEtapaII: number;
 };
 
+// Nota mínima da Etapa I do mestrado; abaixo dela o candidato é eliminado.
+export const NOTA_MINIMA_ETAPA_I_MESTRADO = 6;
+
 // para evitar NaN
 export function paraNumeroSeguro(valor: number | undefined): number {
   return typeof valor === "number" && !Number.isNaN(valor) ? valor : 0;
@@ -38,6 +41,7 @@ export function calcularMestradoNota({
   notaEtapaII,
 }: CandidatoMestradoNota): {
   pontuacao: number;
+  notaEtapaI: number;
   RGRAD: number;
   RPQ_GRAD: number;
   aprovado: boolean;
@@ -56,13 +60,20 @@ export function calcularMestradoNota({
 
   const notaEtapaI = (RGRAD * 8 + RPQ_GRAD * 2) / 10;
 
-  if (notaEtapaI < 6) {
-    return { pontuacao: notaEtapaI, RGRAD, RPQ_GRAD, aprovado: false };
+  if (notaEtapaI < NOTA_MINIMA_ETAPA_I_MESTRADO) {
+    return {
+      pontuacao: notaEtapaI,
+      notaEtapaI,
+      RGRAD,
+      RPQ_GRAD,
+      aprovado: false,
+    };
   }
 
   if (notaEtapaII < 8) {
     return {
       pontuacao: (notaEtapaI + notaEtapaII) / 2,
+      notaEtapaI,
       RGRAD,
       RPQ_GRAD,
       aprovado: false,
@@ -70,7 +81,13 @@ export function calcularMestradoNota({
   }
 
   const pontuacao = (notaEtapaI + notaEtapaII) / 2;
-  return { pontuacao: pontuacao, RGRAD, RPQ_GRAD, aprovado: pontuacao >= 7 };
+  return {
+    pontuacao: pontuacao,
+    notaEtapaI,
+    RGRAD,
+    RPQ_GRAD,
+    aprovado: pontuacao >= 7,
+  };
 }
 
 export function calcularDoutoradoNota({
@@ -82,6 +99,7 @@ export function calcularDoutoradoNota({
   notaAnteprojeto,
 }: CandidatoDoutoradoNota): {
   pontuacao: number;
+  notaEtapaI: number;
   aprovado: boolean;
   RPQ_MSC: number;
   RPG: number;
@@ -101,6 +119,7 @@ export function calcularDoutoradoNota({
 
   return {
     pontuacao,
+    notaEtapaI,
     RPQ_MSC,
     RPG,
     aprovado: pontuacao >= 7,

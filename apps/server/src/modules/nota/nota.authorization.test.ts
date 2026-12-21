@@ -146,7 +146,6 @@ describe("nota authorization", () => {
   it.each([
     ["ADMIN", "admin-m@test.com"],
     ["avaliador", "avaliador-m@test.com"],
-    ["auditor", "auditor-m@test.com"],
   ])("allows %s to update master's note", async (_label, email) => {
     const candidate = await createMestrado();
     const response = await application.request(
@@ -166,7 +165,6 @@ describe("nota authorization", () => {
   it.each([
     ["ADMIN", "admin-d@test.com"],
     ["avaliador", "avaliador-d@test.com"],
-    ["auditor", "auditor-d@test.com"],
   ])("allows %s to update doctorate's note", async (_label, email) => {
     const candidate = await createDoutorado();
     const response = await application.request(
@@ -206,6 +204,45 @@ describe("nota authorization", () => {
       : await db.select().from(NotaDoutorado);
     expect(after).toEqual(before);
   });
+
+  it.each([
+    ["mestrado", createMestrado, "/candidato/mestrado", "grad", "auditor-m@test.com"],
+    ["doutorado", createDoutorado, "/candidato/doutorado", "msc", "auditor-d@test.com"],
+  ] as const)(
+    "rejects the auditor saving the %s evaluation with 403",
+    async (_label, create, path, field, email) => {
+      const candidate = await create();
+      const response = await application.request(`${path}/${candidate.id}/nota`, {
+        method: "PATCH",
+        headers: {
+          authorization: `Bearer ${await tokenFor(email)}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ [field]: 8 }),
+      });
+      expect(response.status).toBe(403);
+    },
+  );
+
+  it.each([
+    ["mestrado", createMestrado, "/candidato/mestrado", "grad"],
+    ["doutorado", createDoutorado, "/candidato/doutorado", "msc"],
+  ] as const)(
+    "rejects system fields in the %s note body",
+    async (_label, create, path, field) => {
+      const candidate = await create();
+      const email = `admin-${_label === "mestrado" ? "m" : "d"}@test.com`;
+      const response = await application.request(`${path}/${candidate.id}/nota`, {
+        method: "PATCH",
+        headers: {
+          authorization: `Bearer ${await tokenFor(email)}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ [field]: 8, auditado: true }),
+      });
+      expect(response.status).toBe(400);
+    },
+  );
 
   it.each([
     [createMestrado, "/candidato/mestrado"],

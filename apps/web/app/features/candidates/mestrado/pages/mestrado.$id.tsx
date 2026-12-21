@@ -29,9 +29,15 @@ import {
   useDeleteCandidatoMestrado,
   useUpdateCandidatoMestrado,
   useUpdateCandidatoMestradoNota,
+  useConfirmarAuditoriaMestrado,
 } from "@/features/candidates/mestrado/hooks"
 import { useTeachersSimplified } from "@/features/users/hooks"
 import { toast } from "sonner"
+import { AcoesAvaliacao } from "@/features/candidates/shared/components/avaliacao/acoes-avaliacao"
+import {
+  acoesDisponiveis,
+  mensagemResultado,
+} from "@/features/candidates/shared/lib/fluxo-avaliacao"
 import type { Route } from "./+types/mestrado.$id"
 
 export type TeacherOption = { id: string; nome: string }
@@ -54,6 +60,7 @@ export default function AvaliacaoCandidatoMestradoPage() {
   const teachers = useTeachersSimplified()
   const updateCandidatoMutation = useUpdateCandidatoMestrado()
   const updateNotaMutation = useUpdateCandidatoMestradoNota()
+  const confirmarAuditoriaMutation = useConfirmarAuditoriaMestrado()
 
   const navigate = useNavigate()
 
@@ -219,18 +226,29 @@ export default function AvaliacaoCandidatoMestradoPage() {
         }),
       ])
 
-      for (const resultado of resultados) {
-        if (resultado.status === "rejected") {
-          throw resultado.reason
-        }
-      }
+      const [candidatoSalvo, notaSalva] = resultados
+      if (candidatoSalvo.status === "rejected") throw candidatoSalvo.reason
+      if (notaSalva.status === "rejected") throw notaSalva.reason
 
-      toast.success("Avaliação salva com sucesso")
+      toast.success(mensagemResultado(notaSalva.value.resultado))
       navigate("/dashboard")
     } catch (error) {
-      toast.error(
-        "Erro ao salvar avaliação" + (error instanceof Error ? ` Detalhes: ${error.message}` : "")
-      )
+      toast.error("Não foi possível salvar a avaliação.", {
+        description: error instanceof Error ? error.message : undefined,
+      })
+    }
+  }
+
+  async function onConfirmarAuditoria() {
+    if (!id) return
+
+    try {
+      await confirmarAuditoriaMutation.mutateAsync(id)
+      toast.success("Auditoria confirmada")
+      navigate("/dashboard")
+    } catch (error) {
+      const mensagem = error instanceof Error ? error.message : "Erro ao confirmar a auditoria"
+      toast.error(`${mensagem}. Tente novamente.`)
     }
   }
   if (isLoading) {
@@ -241,6 +259,8 @@ export default function AvaliacaoCandidatoMestradoPage() {
     return <CandidateNotFound />
   }
 
+  const acoes = acoesDisponiveis(user, candidato)
+
   return (
     <>
       <CandidateActions isAdmin={isAdmin} deleteCandidatoMutation={deleteCandidatoMutation} />
@@ -250,7 +270,19 @@ export default function AvaliacaoCandidatoMestradoPage() {
         register={register}
         control={control}
         errors={errors}
-        isSubmitting={isSubmitting}
+        somenteLeitura={acoes.somenteLeitura}
+        acoes={
+          <AcoesAvaliacao
+            podeAvaliar={acoes.podeAvaliar}
+            podeAuditar={acoes.podeAuditar}
+            motivoAuditoriaBloqueada={acoes.motivoAuditoriaBloqueada}
+            avaliado={candidato.notas?.avaliado ?? false}
+            auditado={candidato.notas?.auditado ?? false}
+            isSalvando={isSubmitting}
+            isConfirmando={confirmarAuditoriaMutation.isPending}
+            onConfirmarAuditoria={onConfirmarAuditoria}
+          />
+        }
         RGRAD={RGRAD}
         RPQ_GRAD={RPQ_GRAD}
         nota={nota}

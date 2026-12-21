@@ -31,7 +31,7 @@ export const LABELS = [
   },
   {
     key: "avaliado",
-    label: "Avaliado",
+    label: "Status",
   },
   {
     key: "area1",
@@ -66,7 +66,7 @@ export const LABELS_DOUTORADO = [
   },
   {
     key: "avaliado",
-    label: "Avaliado",
+    label: "Status",
   },
   {
     key: "area1",

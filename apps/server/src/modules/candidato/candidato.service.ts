@@ -85,15 +85,37 @@ const candidatoDoutoradoSortColumnMap: Record<string, Column> = {
 function buildWhereConditions(
   search: string | undefined,
   table: typeof CandidatoMestrado | typeof CandidatoDoutorado,
+  notaTable: typeof NotaMestrado | typeof NotaDoutorado,
+  aprovadosEtapaI: boolean | undefined,
+  aprovadoEtapaII: boolean | undefined,
+  heteroidentificacao: boolean | undefined,
 ) {
-  if (!search) return undefined;
-  const searchTerm = `%${search}%`;
-  return or(
-    ilike(table.nome, searchTerm),
-    ilike(table.cpf, searchTerm),
-    ilike(table.email, searchTerm),
-    ilike(table.numeroInscricao, searchTerm),
-  );
+  const conditions = [];
+
+  if (search) {
+    const searchTerm = `%${search}%`;
+    conditions.push(
+      or(
+        ilike(table.nome, searchTerm),
+        ilike(table.cpf, searchTerm),
+        ilike(table.email, searchTerm),
+        ilike(table.numeroInscricao, searchTerm),
+      ),
+    );
+  }
+
+  if (aprovadosEtapaI !== undefined) {
+    conditions.push(eq(notaTable.aprovadosEtapaI, aprovadosEtapaI));
+  }
+  if (aprovadoEtapaII !== undefined) {
+    conditions.push(eq(notaTable.aprovadoEtapaII, aprovadoEtapaII));
+  }
+  if (heteroidentificacao !== undefined) {
+    conditions.push(eq(notaTable.aprovadoEtapaII, true));
+    conditions.push(eq(table.cotas, heteroidentificacao));
+  }
+
+  return conditions.length > 0 ? and(...conditions) : undefined;
 }
 
 async function fetchPaginatedCandidatos(
@@ -106,8 +128,15 @@ async function fetchPaginatedCandidatos(
   sortColumnMap: Record<string, Column>,
   customProjection?: (table: any, notaTable: any, avaliador: any, auditor: any) => any,
 ) {
-  const { page, limit, search, sortBy, order } = query;
-  const whereClause = buildWhereConditions(search, table);
+  const { page, limit, search, sortBy, order, aprovadosEtapaI, aprovadoEtapaII, heteroidentificacao } = query;
+  const whereClause = buildWhereConditions(
+    search,
+    table,
+    notaTable,
+    aprovadosEtapaI,
+    aprovadoEtapaII,
+    heteroidentificacao,
+  );
   const sortColumn = mapSortByToColumn(sortBy, sortColumnMap, table.nome);
   const orderByClause = applyOrderBy(sortColumn, order, table.id);
 
@@ -193,32 +222,38 @@ export const getAllMyCandidates = async (
   const db = c.get("db");
 
   try {
-    const { search } = query;
-    const whereMestrado = search
-      ? and(
-          or(
-            eq(CandidatoMestrado.avaliadorId, avaliadorId),
-            eq(CandidatoMestrado.auditorId, avaliadorId),
-          ),
-          buildWhereConditions(search, CandidatoMestrado),
-        )
-      : or(
-          eq(CandidatoMestrado.avaliadorId, avaliadorId),
-          eq(CandidatoMestrado.auditorId, avaliadorId),
-        );
+    const { search, aprovadosEtapaI, aprovadoEtapaII, heteroidentificacao } = query;
+    const ownershipMestrado = or(
+      eq(CandidatoMestrado.avaliadorId, avaliadorId),
+      eq(CandidatoMestrado.auditorId, avaliadorId),
+    );
+    const filtersMestrado = buildWhereConditions(
+      search,
+      CandidatoMestrado,
+      NotaMestrado,
+      aprovadosEtapaI,
+      aprovadoEtapaII,
+      heteroidentificacao,
+    );
+    const whereMestrado = filtersMestrado
+      ? and(ownershipMestrado, filtersMestrado)
+      : ownershipMestrado;
 
-    const whereDoutorado = search
-      ? and(
-          or(
-            eq(CandidatoDoutorado.avaliadorId, avaliadorId),
-            eq(CandidatoDoutorado.auditorId, avaliadorId),
-          ),
-          buildWhereConditions(search, CandidatoDoutorado),
-        )
-      : or(
-          eq(CandidatoDoutorado.avaliadorId, avaliadorId),
-          eq(CandidatoDoutorado.auditorId, avaliadorId),
-        );
+    const ownershipDoutorado = or(
+      eq(CandidatoDoutorado.avaliadorId, avaliadorId),
+      eq(CandidatoDoutorado.auditorId, avaliadorId),
+    );
+    const filtersDoutorado = buildWhereConditions(
+      search,
+      CandidatoDoutorado,
+      NotaDoutorado,
+      aprovadosEtapaI,
+      aprovadoEtapaII,
+      heteroidentificacao,
+    );
+    const whereDoutorado = filtersDoutorado
+      ? and(ownershipDoutorado, filtersDoutorado)
+      : ownershipDoutorado;
 
     const [mestrado, doutorado] = await Promise.all([
       db

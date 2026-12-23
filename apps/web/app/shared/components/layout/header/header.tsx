@@ -1,6 +1,5 @@
 import { cn } from "@/shared/lib/utils"
 import HeaderBrand from "./header-brand"
-import { useState } from "react"
 import HeaderActions from "./header-actions"
 
 interface HeaderProps {
@@ -17,7 +16,7 @@ export function Header({ className }: HeaderProps) {
       role="banner"
       aria-label="Cabeçalho principal"
     >
-      <div className="mx-auto flex w-full items-center justify-between">
+      <div className="flex w-full items-center justify-between px-4 md:px-8">
         <HeaderBrand />
         <HeaderActions />
       </div>

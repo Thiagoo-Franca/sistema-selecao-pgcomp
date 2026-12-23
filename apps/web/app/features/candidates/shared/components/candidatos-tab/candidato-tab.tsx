@@ -1,7 +1,6 @@
 import CandidatosTabLoading from "./candidatos-tab-loading"
 import CandidatosTabError from "./candidatos-tab-error"
 import { HomeTableCandidatos } from "."
-import { TabsContent } from "../../../../../shared/ui/tabs"
 import ProfessoresTab from "./professores-tab"
 import { PaginationControls } from "@/shared/ui/pagination-controls"
 import { useUser } from "@/features/auth"
@@ -28,6 +27,9 @@ interface CandidatosTabProps {
   limit: number
   onPageChange: (page: number) => void
   onLimitChange: (limit: number) => void
+  aprovadosEtapaI?: boolean
+  aprovadoEtapaII?: boolean
+  heteroidentificacao?: boolean
 }
 
 export function CandidatosTab({
@@ -43,6 +45,9 @@ export function CandidatosTab({
   limit,
   onPageChange,
   onLimitChange,
+  aprovadosEtapaI,
+  aprovadoEtapaII,
+  heteroidentificacao,
 }: CandidatosTabProps) {
   const user = useUser().data
   const listRef = useRef<HTMLDivElement>(null)
@@ -58,6 +63,9 @@ export function CandidatosTab({
     search: searchQuery,
     sortBy: orderBy,
     order,
+    aprovadosEtapaI,
+    aprovadoEtapaII,
+    heteroidentificacao,
   })
   const doutoradoQuery = useCandidatosDoutorado({
     page,
@@ -65,6 +73,9 @@ export function CandidatosTab({
     search: searchQuery,
     sortBy: orderBy,
     order,
+    aprovadosEtapaI,
+    aprovadoEtapaII,
+    heteroidentificacao,
   })
   const meusCandidatosQuery = useCandidatesByTeacherId(user?.id ?? 0, {
     page,
@@ -72,6 +83,9 @@ export function CandidatosTab({
     search: searchQuery,
     sortBy: orderBy,
     order,
+    aprovadosEtapaI,
+    aprovadoEtapaII,
+    heteroidentificacao,
   })
   const professoresQuery = useTeachers({
     page,
@@ -189,5 +203,5 @@ export function CandidatosTab({
     )
   }
 
-  return <TabsContent value={tabValue}><div ref={listRef}>{renderContent()}</div></TabsContent>
+  return <div ref={listRef}>{renderContent()}</div>
 }

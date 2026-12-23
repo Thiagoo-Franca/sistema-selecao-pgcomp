@@ -85,6 +85,18 @@ export const candidatoPaginationQuerySchema = z
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(10),
     search: z.string().trim().optional().transform((v) => (v === "" ? undefined : v)),
+    aprovadosEtapaI: z
+      .enum(["true", "false"])
+      .optional()
+      .transform((value) => (value === undefined ? undefined : value === "true")),
+    aprovadoEtapaII: z
+      .enum(["true", "false"])
+      .optional()
+      .transform((value) => (value === undefined ? undefined : value === "true")),
+    heteroidentificacao: z
+      .enum(["true", "false"])
+      .optional()
+      .transform((value) => (value === undefined ? undefined : value === "true")),
     sortBy: createSortBySchema([...candidatoSortByValues] as [string, ...string[]]).default("nome"),
     order: z.enum(["asc", "desc"]).default("asc"),
   })

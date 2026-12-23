@@ -1,15 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 
 import { useQueryParamState } from "@/shared/hooks/use-query-param-state"
 
 import { UploadCandidatos } from "@/features/candidates/shared/components/candidatos/upload-candidate"
-import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs"
 import SearchBar from "@/shared/ui/search-bar"
 import { CandidatosTab } from "@/features/candidates/shared/components/candidatos-tab/candidato-tab"
 import { TABS } from "@/shared/lib/constants"
+import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs"
 import { useUser } from "@/features/auth"
+import { Funnel } from "lucide-react"
 import type { Route } from "./+types/dashboard"
+
+const FILTER_TABS = [
+  { value: "todos", label: "Todos" },
+  { value: "aprovados-etapa-i", label: "Aprovados etapa I" },
+  { value: "aprovados-etapa-ii", label: "Aprovados etapa II" },
+  { value: "heteroidentificacao", label: "Lista heteroidentificação" },
+] as const
 
 export const meta: Route.MetaFunction = () => [
   {
@@ -27,10 +35,11 @@ export default function Home() {
   const [searchQuery] = useQueryParamState("searchQuery", "")
   const [orderBy, setOrderBy] = useQueryParamState("orderBy", "nome")
   const [order, setOrder] = useQueryParamState<"asc" | "desc">("order", "asc")
-  const [activeTab, setActiveTab] = useQueryParamState("activeTab", "meus-candidatos")
+  const [activeTab] = useQueryParamState("activeTab", "meus-candidatos")
   const [urlPage, setUrlPage] = useQueryParamState("page", 1)
   const [limit, setLimit] = useQueryParamState("limit", 10)
   const [, setSearchParams] = useSearchParams()
+  const [filterTab, setFilterTab] = useState<(typeof FILTER_TABS)[number]["value"]>("todos")
 
   // Per-tab page state (keeps professors tab page, resets others on tab switch)
   const [tabPages, setTabPages] = useState<Record<string, number>>({})
@@ -40,7 +49,8 @@ export default function Home() {
   const userQuery = useUser()
   const isAdmin = userQuery.data?.role === "ADMIN"
 
-  const currentTab = TABS.some((t) => t.value === activeTab) ? activeTab : "meus-candidatos"
+  const visibleTabs = TABS.filter((tab) => !tab.onlyAdmin || isAdmin)
+  const currentTab = visibleTabs.some((t) => t.value === activeTab) ? activeTab : "meus-candidatos"
 
   // Current page for active tab: use tabPages if set, otherwise fall back to URL page
   const page = tabPages[currentTab] ?? urlPage
@@ -146,15 +156,10 @@ export default function Home() {
     })
   }, [currentTab])
 
-  const listRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const activeTrigger = listRef.current?.querySelector<HTMLElement>('[data-state="active"]')
-    activeTrigger?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" })
-  }, [currentTab])
+  const currentView = visibleTabs.find((tab) => tab.value === currentTab) ?? TABS[0]
 
   return (
-    <div className="">
+    <div className="min-w-0">
       <div className="mb-6 flex flex-col items-center justify-between gap-2 sm:flex-row">
         <div className="flex w-full flex-col items-center gap-2 self-stretch md:flex-row md:gap-4">
           <SearchBar searchQuery={searchQuery} setSearchQuery={handleSearchChange} />
@@ -162,41 +167,41 @@ export default function Home() {
         {!!isAdmin && <UploadCandidatos />}
       </div>
 
-      <Tabs value={currentTab} onValueChange={setActiveTab} className="w-full hover:cursor-pointer">
-        <div className="mb-4">
-          <TabsList
-            ref={listRef}
-            className="relative flex h-auto w-full snap-x justify-start gap-1 overflow-x-auto rounded-full border bg-white p-1 shadow-none [scrollbar-width:none] md:max-w-lg md:overflow-x-visible [&::-webkit-scrollbar]:hidden"
-          >
-            {TABS.filter((tab) => !tab.onlyAdmin || isAdmin).map((tab) => (
-              <TabsTrigger
-                key={tab.value}
-                value={tab.value}
-                className="shrink-0 snap-center whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-blue-600 data-[state=active]:text-white data-[state=active]:shadow-md md:flex-1"
-              >
-                {tab.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-        {TABS.filter((tab) => !tab.onlyAdmin || isAdmin).map((tab) => (
-          <CandidatosTab
-            key={tab.value}
-            tabValue={tab.value}
-            type={tab.type}
-            searchQuery={searchQuery}
-            orderBy={orderBy}
-            order={order}
-            setOrderBy={setOrderBy}
-            setOrder={setOrder}
-            onSort={handleSort}
-            page={page}
-            limit={limit}
-            onPageChange={handlePageChange}
-            onLimitChange={handleLimitChange}
-          />
-        ))}
+      <Tabs value={filterTab} onValueChange={(value) => setFilterTab(value as (typeof FILTER_TABS)[number]["value"])} className="mb-4">
+        <TabsList className="relative flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-full border bg-white p-1 shadow-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex shrink-0 items-center px-2 text-muted-foreground" aria-hidden="true">
+            <Funnel className="h-4 w-4" />
+          </div>
+          {FILTER_TABS.map((tab) => (
+            <TabsTrigger
+              key={tab.value}
+              value={tab.value}
+              className="shrink-0 snap-center whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-blue-600 data-[state=active]:text-white data-[state=active]:shadow-md"
+            >
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
       </Tabs>
+
+      <CandidatosTab
+        key={currentView.value}
+        tabValue={currentView.value}
+        type={currentView.type}
+        aprovadosEtapaI={filterTab === "aprovados-etapa-i" ? true : undefined}
+        aprovadoEtapaII={filterTab === "aprovados-etapa-ii" ? true : undefined}
+        heteroidentificacao={filterTab === "heteroidentificacao" ? true : undefined}
+        searchQuery={searchQuery}
+        orderBy={orderBy}
+        order={order}
+        setOrderBy={setOrderBy}
+        setOrder={setOrder}
+        onSort={handleSort}
+        page={page}
+        limit={limit}
+        onPageChange={handlePageChange}
+        onLimitChange={handleLimitChange}
+      />
     </div>
   )
 }

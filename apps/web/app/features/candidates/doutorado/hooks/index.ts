@@ -1,6 +1,8 @@
 export {
   useUpdateCandidatoDoutorado,
   useUpdateCandidatoDoutoradoNota,
+  useUpdateCandidatoDoutoradoNotaEtapaI,
+  useUpdateCandidatoDoutoradoNotaEtapaII,
   useConfirmarAuditoriaDoutorado,
   useDeleteCandidatoDoutorado,
 } from "./doutorado.mutations"

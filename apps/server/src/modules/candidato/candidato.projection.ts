@@ -10,7 +10,12 @@ type CandidateTable = {
   avaliadorId: AnyPgColumn;
   auditorId: AnyPgColumn;
 };
-type NoteTable = { avaliado: AnyPgColumn; auditado: AnyPgColumn };
+type NoteTable = {
+  avaliado: AnyPgColumn;
+  auditado: AnyPgColumn;
+  aprovadosEtapaI: AnyPgColumn;
+  aprovadoEtapaII: AnyPgColumn;
+};
 
 export const createCandidatoResumoProjection = <
   TCandidate extends CandidateTable,
@@ -38,6 +43,8 @@ export const createCandidatoResumoProjection = <
   auditor,
   avaliado: sql<boolean>`coalesce(${nota.avaliado}, false)`,
   auditado: sql<boolean>`coalesce(${nota.auditado}, false)`,
+  aprovadosEtapaI: nota.aprovadosEtapaI,
+  aprovadoEtapaII: nota.aprovadoEtapaII,
   area1,
   area2,
 });
@@ -66,6 +73,8 @@ export const createCandidatoResumoProjectionDoutorado = <
   auditor,
   avaliado: sql<boolean>`coalesce(${nota.avaliado}, false)`,
   auditado: sql<boolean>`coalesce(${nota.auditado}, false)`,
+  aprovadosEtapaI: nota.aprovadosEtapaI,
+  aprovadoEtapaII: nota.aprovadoEtapaII,
   area1: areaPgcomp,
   area2: sql<null>`null`,
 });

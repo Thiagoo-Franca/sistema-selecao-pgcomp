@@ -271,17 +271,39 @@ export const updateNotaMestradoEtapaI = async (
         notaEtapaII: 0,
       });
       const aprovadoEtapaI = calculo.notaEtapaI >= 6;
+      const notaEtapaII = atual?.notaEtapaII ?? null;
+      const calculoCompleto =
+        aprovadoEtapaI && typeof notaEtapaII === "number"
+          ? calcularMestradoNota({
+              grad: numero(partes.grad),
+              area: numero(partes.area),
+              enade: numero(partes.enade),
+              a1a2a3a4: numero(partes.a1a2a3a4),
+              b1b2b3b4: numero(partes.b1b2b3b4),
+              icIt: numero(partes.icIt),
+              poscomp: numero(partes.poscomp),
+              disciplinaPosCapes6Mais: numero(partes.disciplinaPosCapes6Mais),
+              disciplinaPosCapes3a5: numero(partes.disciplinaPosCapes3a5),
+              notaEtapaII,
+            })
+          : null;
+      const notaFinal = calculoCompleto?.pontuacao ?? calculo.notaEtapaI;
+      const aprovadoEtapaII = calculoCompleto ? calculoCompleto.aprovado : aprovadoEtapaI ? null : false;
+      const resultado = { etapa: "I" as const, aprovado: aprovadoEtapaI, nota: calculo.notaEtapaI };
+      if (atual && !registraNovaAvaliacao(atual, body)) {
+        return ok({ nota: atual, resultado });
+      }
       const values = {
         ...body,
-        ...camposNovaAvaliacao(calculo.notaEtapaI, usuario.id, new Date()),
+        ...camposNovaAvaliacao(notaFinal, usuario.id, new Date()),
         aprovadosEtapaI: aprovadoEtapaI,
-        aprovadoEtapaII: aprovadoEtapaI ? null : false,
+        aprovadoEtapaII,
       };
       const [salva] = await tx.insert(NotaMestrado).values({ idCandidato, ...values }).onConflictDoUpdate({
         target: NotaMestrado.idCandidato,
         set: values,
       }).returning();
-      return ok({ nota: salva, resultado: { etapa: "I" as const, aprovado: aprovadoEtapaI, nota: calculo.notaEtapaI } });
+      return ok({ nota: salva, resultado });
     });
   } catch (error) {
     logDatabaseError(`Error updating etapa I mestrado for candidato ID ${idCandidato}:`, error);
@@ -325,6 +347,10 @@ export const updateNotaMestradoEtapaII = async (
         notaEtapaII: body.notaEtapaII,
       });
       const aprovadoEtapaII = calculo.aprovado;
+      const resultado = { etapa: "II" as const, aprovado: aprovadoEtapaII, nota: calculo.pontuacao };
+      if (atual && !registraNovaAvaliacao(atual, body)) {
+        return ok({ nota: atual, resultado });
+      }
       const values = {
         ...body,
         ...camposNovaAvaliacao(calculo.pontuacao, usuario.id, new Date()),
@@ -335,7 +361,7 @@ export const updateNotaMestradoEtapaII = async (
         target: NotaMestrado.idCandidato,
         set: values,
       }).returning();
-      return ok({ nota: salva, resultado: { etapa: "II" as const, aprovado: aprovadoEtapaII, nota: calculo.pontuacao } });
+      return ok({ nota: salva, resultado });
     });
   } catch (error) {
     logDatabaseError(`Error updating etapa II mestrado for candidato ID ${idCandidato}:`, error);
@@ -369,17 +395,37 @@ export const updateNotaDoutoradoEtapaI = async (
         b1b2b3b4: numero(partes.b1b2b3b4),
         notaAnteprojeto: 0,
       });
+      const notaAnteprojeto = atual?.notaAnteprojeto ?? null;
+      const calculoCompleto =
+        typeof notaAnteprojeto === "number"
+          ? calcularDoutoradoNota({
+              msc: numero(partes.msc),
+              fatorAreaFormacaoGraduacao: numero(partes.fatorAreaFormacaoGraduacao),
+              conceitoCapesMestrado: numero(partes.conceitoCapesMestrado),
+              a1a2a3a4: numero(partes.a1a2a3a4),
+              b1b2b3b4: numero(partes.b1b2b3b4),
+              notaAnteprojeto,
+            })
+          : null;
+      const notaFinal = calculoCompleto?.pontuacao ?? calculo.notaEtapaI;
+      const aprovadoEtapaI = calculo.notaEtapaI > 6;
+      const aprovadoEtapaII = aprovadoEtapaI ? (calculoCompleto?.aprovado ?? null) : false;
+      const notaFinalEfetiva = aprovadoEtapaI ? notaFinal : calculo.notaEtapaI;
+      const resultado = { etapa: "I" as const, aprovado: aprovadoEtapaI, nota: calculo.notaEtapaI };
+      if (atual && !registraNovaAvaliacao(atual, body)) {
+        return ok({ nota: atual, resultado });
+      }
       const values = {
         ...body,
-        ...camposNovaAvaliacao(calculo.notaEtapaI, usuario.id, new Date()),
-        aprovadosEtapaI: null,
-        aprovadoEtapaII: null,
+        ...camposNovaAvaliacao(notaFinalEfetiva, usuario.id, new Date()),
+        aprovadosEtapaI: aprovadoEtapaI,
+        aprovadoEtapaII,
       };
       const [salva] = await tx.insert(NotaDoutorado).values({ idCandidato, ...values }).onConflictDoUpdate({
         target: NotaDoutorado.idCandidato,
         set: values,
       }).returning();
-      return ok({ nota: salva, resultado: { etapa: "I" as const, aprovado: null, nota: calculo.notaEtapaI } });
+      return ok({ nota: salva, resultado });
     });
   } catch (error) {
     logDatabaseError(`Error updating etapa I doutorado for candidato ID ${idCandidato}:`, error);
@@ -404,7 +450,9 @@ export const updateNotaDoutoradoEtapaII = async (
       if (!podeSalvarAvaliacao(usuario, candidato)) return err({ type: "apenas_avaliador" as const });
 
       const [atual] = await tx.select().from(NotaDoutorado).where(eq(NotaDoutorado.idCandidato, idCandidato)).limit(1).for("update");
-      if (!atual) return err({ type: "etapa_i_pendente" as const });
+      if (!atual?.avaliado) return err({ type: "etapa_i_pendente" as const });
+      if (atual.aprovadosEtapaI === false) return err({ type: "etapa_i_reprovada" as const });
+      if (atual.aprovadosEtapaI !== true) return err({ type: "etapa_i_pendente" as const });
       const partes = { ...atual, ...body };
       const calculo = calcularDoutoradoNota({
         msc: numero(partes.msc),
@@ -415,6 +463,10 @@ export const updateNotaDoutoradoEtapaII = async (
         notaAnteprojeto: body.notaAnteprojeto,
       });
       const aprovadoEtapaII = calculo.aprovado;
+      const resultado = { etapa: "II" as const, aprovado: aprovadoEtapaII, nota: calculo.pontuacao };
+      if (atual && !registraNovaAvaliacao(atual, body)) {
+        return ok({ nota: atual, resultado });
+      }
       const values = {
         ...body,
         ...camposNovaAvaliacao(calculo.pontuacao, usuario.id, new Date()),
@@ -424,7 +476,7 @@ export const updateNotaDoutoradoEtapaII = async (
         target: NotaDoutorado.idCandidato,
         set: values,
       }).returning();
-      return ok({ nota: salva, resultado: { etapa: "II" as const, aprovado: aprovadoEtapaII, nota: calculo.pontuacao } });
+      return ok({ nota: salva, resultado });
     });
   } catch (error) {
     logDatabaseError(`Error updating etapa II doutorado for candidato ID ${idCandidato}:`, error);

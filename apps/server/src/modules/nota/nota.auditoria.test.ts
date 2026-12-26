@@ -107,6 +107,22 @@ describe("fluxo avaliação → auditoria", () => {
     });
   }
 
+  async function avaliarEtapa(
+    tipo: "mestrado" | "doutorado",
+    etapa: "i" | "ii",
+    id: string,
+    body: Record<string, unknown>,
+  ) {
+    return application.request(`/candidato/${tipo}/${id}/nota/etapa-${etapa}`, {
+      method: "PATCH",
+      headers: {
+        authorization: `Bearer ${await tokenFor("avaliador@test.com")}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+  }
+
   // grad 10, area 1, enade 5 → Etapa I = 8
   const etapaIAprovada = { grad: 10, area: 1, enade: 5 };
 
@@ -225,6 +241,160 @@ describe("fluxo avaliação → auditoria", () => {
     const response = await avaliarMestrado(mestrado, etapaIAprovada);
     const body = await response.json();
     expect(body.auditado).toBe(true);
+  });
+
+  it("salvar as etapas sem alterar notas mantém a auditoria confirmada", async () => {
+    const { mestrado } = await setup();
+    const etapaI = {
+      grad: 10,
+      area: 1,
+      enade: 5,
+      a1a2a3a4: 0,
+      b1b2b3b4: 0,
+      icIt: 0,
+      poscomp: 0,
+      disciplinaPosCapes6Mais: 0,
+      disciplinaPosCapes3a5: 0,
+    };
+    const etapaII = { notaEtapaII: 9 };
+
+    expect((await avaliarEtapa("mestrado", "i", mestrado, etapaI)).status).toBe(200);
+    expect((await avaliarEtapa("mestrado", "ii", mestrado, etapaII)).status).toBe(200);
+    expect((await confirmar("mestrado", mestrado, "auditor@test.com")).status).toBe(200);
+
+    expect((await avaliarEtapa("mestrado", "i", mestrado, etapaI)).status).toBe(200);
+    expect((await avaliarEtapa("mestrado", "ii", mestrado, etapaII)).status).toBe(200);
+
+    const [nota] = await db
+      .select()
+      .from(NotaMestrado)
+      .where(eq(NotaMestrado.idCandidato, mestrado))
+      .limit(1);
+    expect(nota.auditado).toBe(true);
+  });
+
+  it("mudar uma etapa desfaz auditoria e salvar iguais a mantém confirmada", async () => {
+    const { mestrado } = await setup();
+    const etapaI = {
+      grad: 10,
+      area: 1,
+      enade: 5,
+      a1a2a3a4: 0,
+      b1b2b3b4: 0,
+      icIt: 0,
+      poscomp: 0,
+      disciplinaPosCapes6Mais: 0,
+      disciplinaPosCapes3a5: 0,
+    };
+    const etapaII = { notaEtapaII: 9 };
+
+    await avaliarEtapa("mestrado", "i", mestrado, etapaI);
+    await avaliarEtapa("mestrado", "ii", mestrado, etapaII);
+    await confirmar("mestrado", mestrado, "auditor@test.com");
+
+    await avaliarEtapa("mestrado", "i", mestrado, etapaI);
+    await avaliarEtapa("mestrado", "ii", mestrado, etapaII);
+    let [nota] = await db.select().from(NotaMestrado).where(eq(NotaMestrado.idCandidato, mestrado)).limit(1);
+    expect(nota.auditado).toBe(true);
+
+    await avaliarEtapa("mestrado", "ii", mestrado, { notaEtapaII: 8 });
+    [nota] = await db.select().from(NotaMestrado).where(eq(NotaMestrado.idCandidato, mestrado)).limit(1);
+    expect(nota.auditado).toBe(false);
+  });
+
+  it("salvar Etapa I após Etapa II mantém notaFinal coerente", async () => {
+    const { mestrado } = await setup();
+    const etapaI = {
+      grad: 10,
+      area: 1,
+      enade: 5,
+      a1a2a3a4: 0,
+      b1b2b3b4: 0,
+      icIt: 0,
+      poscomp: 0,
+      disciplinaPosCapes6Mais: 0,
+      disciplinaPosCapes3a5: 0,
+    };
+
+    expect((await avaliarEtapa("mestrado", "i", mestrado, etapaI)).status).toBe(200);
+    expect((await avaliarEtapa("mestrado", "ii", mestrado, { notaEtapaII: 9 })).status).toBe(200);
+    expect((await avaliarEtapa("mestrado", "i", mestrado, etapaI)).status).toBe(200);
+
+    const [nota] = await db
+      .select()
+      .from(NotaMestrado)
+      .where(eq(NotaMestrado.idCandidato, mestrado))
+      .limit(1);
+    expect(nota.notaEtapaII).toBe(9);
+    expect(nota.notaFinal).toBe(8.5);
+    expect(nota.aprovadoEtapaII).toBe(true);
+  });
+
+  it("salvar Etapa I do doutorado após o anteprojeto mantém notaFinal coerente", async () => {
+    const { doutorado } = await setup();
+    const etapaI = {
+      msc: 10,
+      fatorAreaFormacaoGraduacao: 1,
+      conceitoCapesMestrado: 5,
+      a1a2a3a4: 0,
+      b1b2b3b4: 0,
+    };
+
+    expect((await avaliarEtapa("doutorado", "i", doutorado, etapaI)).status).toBe(200);
+    expect((await avaliarEtapa("doutorado", "ii", doutorado, { notaAnteprojeto: 9 })).status).toBe(200);
+    expect((await avaliarEtapa("doutorado", "i", doutorado, etapaI)).status).toBe(200);
+
+    const [nota] = await db
+      .select()
+      .from(NotaDoutorado)
+      .where(eq(NotaDoutorado.idCandidato, doutorado))
+      .limit(1);
+    expect(nota.notaAnteprojeto).toBe(9);
+    expect(nota.notaFinal).toBe(7.86);
+    expect(nota.aprovadoEtapaII).toBe(true);
+  });
+
+  it("doutorado não envia Etapa II sem Etapa I", async () => {
+    const { doutorado } = await setup();
+    const response = await avaliarEtapa(
+      "doutorado",
+      "ii",
+      doutorado,
+      { notaAnteprojeto: 9 },
+    );
+    expect(response.status).toBe(409);
+  });
+
+  it("doutorado reprova Etapa I com nota menor ou igual a 6", async () => {
+    const { doutorado } = await setup();
+    const response = await avaliarEtapa(
+      "doutorado",
+      "i",
+      doutorado,
+      {
+        msc: 6,
+        fatorAreaFormacaoGraduacao: 1,
+        conceitoCapesMestrado: 5,
+        a1a2a3a4: 0,
+        b1b2b3b4: 0,
+      },
+    );
+    expect(response.status).toBe(200);
+    const [nota] = await db
+      .select()
+      .from(NotaDoutorado)
+      .where(eq(NotaDoutorado.idCandidato, doutorado))
+      .limit(1);
+    expect(nota.aprovadosEtapaI).toBe(false);
+    expect(nota.aprovadoEtapaII).toBe(false);
+
+    const etapaII = await avaliarEtapa(
+      "doutorado",
+      "ii",
+      doutorado,
+      { notaAnteprojeto: 9 },
+    );
+    expect(etapaII.status).toBe(409);
   });
 
   it("lista o status de auditoria nos candidatos", async () => {

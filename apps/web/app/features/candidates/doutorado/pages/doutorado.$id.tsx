@@ -65,7 +65,7 @@ export default function CandidatoDoutoradoPage() {
     control,
     watch,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = form
 
   const user = userQuery.data
@@ -169,49 +169,80 @@ export default function CandidatoDoutoradoPage() {
     if (!id) return
 
     try {
-      await updateCandidatoMutation.mutateAsync({
-        id,
-        body: {
-          areaPgcomp: dados.areaPgcomp ?? undefined,
-          avaliadorId: dados.avaliadorId || undefined,
-          auditorId: dados.auditorId || undefined,
-          solicitouIsencaoTaxaInscricao: dados.solicitouIsencaoTaxaInscricao ?? undefined,
-          isencaoAprovada: dados.isencaoAprovada ?? undefined,
-          gru: dados.gru || undefined,
-          homologa: dados.homologa ?? undefined,
-          orientadorMestrado: dados.orientadorMestrado ?? undefined,
-          primeiraOpcaoOrientador: dados.primeiraOpcaoOrientador ?? undefined,
-          segundaOpcaoOrientador: dados.segundaOpcaoOrientador ?? undefined,
-          terceiraOpcaoOrientador: dados.terceiraOpcaoOrientador ?? undefined,
-          cidadeMestrado: dados.cidadeMestrado ?? undefined,
-          nomeUniversidadeMestrado: dados.nomeUniversidadeMestrado ?? undefined,
-          nomeCursoMestrado: dados.nomeCursoMestrado ?? undefined,
-          especiais: dados.especiais ?? undefined,
-          cotas: dados.cotas ?? undefined,
-          supra: dados.supra ?? undefined,
-        },
-      })
+      const etapaIKeys = [
+        "msc",
+        "areaFormacaoGraduacao",
+        "fatorAreaFormacaoGraduacao",
+        "conceitoCapesMestrado",
+        "a1a2a3a4",
+        "b1b2b3b4",
+      ]
+      const dirtyKeys = Object.keys(dirtyFields)
+      const etapaIAlterada = etapaIKeys.some((key) => !!dirtyFields[key as keyof typeof dirtyFields])
+      const etapaIIAlterada = !!dirtyFields.notaAnteprojeto
+      const dadosAlterados = dirtyKeys.some(
+        (key) => key !== "notaAnteprojeto" && !etapaIKeys.includes(key),
+      )
 
-      const etapaI = (await updateNotaEtapaIMutation.mutateAsync({
-        id,
-        body: {
-          msc: dados.msc ?? 0,
-          areaFormacaoGraduacao: dados.areaFormacaoGraduacao ?? null,
-          fatorAreaFormacaoGraduacao: dados.fatorAreaFormacaoGraduacao ?? 0,
-          a1a2a3a4: dados.a1a2a3a4 ?? 0,
-          b1b2b3b4: dados.b1b2b3b4 ?? 0,
-          conceitoCapesMestrado: dados.conceitoCapesMestrado ?? 0,
-        },
-      })) as { resultado: { etapa: "I" | "II"; aprovado: boolean | null; nota: number } }
+      if (dadosAlterados) {
+        await updateCandidatoMutation.mutateAsync({
+          id,
+          body: {
+            areaPgcomp: dados.areaPgcomp ?? undefined,
+            avaliadorId: dados.avaliadorId || undefined,
+            auditorId: dados.auditorId || undefined,
+            solicitouIsencaoTaxaInscricao: dados.solicitouIsencaoTaxaInscricao ?? undefined,
+            isencaoAprovada: dados.isencaoAprovada ?? undefined,
+            gru: dados.gru || undefined,
+            homologa: dados.homologa ?? undefined,
+            orientadorMestrado: dados.orientadorMestrado ?? undefined,
+            primeiraOpcaoOrientador: dados.primeiraOpcaoOrientador ?? undefined,
+            segundaOpcaoOrientador: dados.segundaOpcaoOrientador ?? undefined,
+            terceiraOpcaoOrientador: dados.terceiraOpcaoOrientador ?? undefined,
+            cidadeMestrado: dados.cidadeMestrado ?? undefined,
+            nomeUniversidadeMestrado: dados.nomeUniversidadeMestrado ?? undefined,
+            nomeCursoMestrado: dados.nomeCursoMestrado ?? undefined,
+            especiais: dados.especiais ?? undefined,
+            cotas: dados.cotas ?? undefined,
+            supra: dados.supra ?? undefined,
+          },
+        })
+      }
 
-      if (typeof dados.notaAnteprojeto === "number" && !Number.isNaN(dados.notaAnteprojeto)) {
+      let resultadoEtapaI:
+        | { etapa: "I" | "II"; aprovado: boolean | null; nota: number }
+        | undefined
+
+      if (etapaIAlterada) {
+        const etapaI = (await updateNotaEtapaIMutation.mutateAsync({
+          id,
+          body: {
+            msc: dados.msc ?? 0,
+            areaFormacaoGraduacao: dados.areaFormacaoGraduacao ?? null,
+            fatorAreaFormacaoGraduacao: dados.fatorAreaFormacaoGraduacao ?? 0,
+            a1a2a3a4: dados.a1a2a3a4 ?? 0,
+            b1b2b3b4: dados.b1b2b3b4 ?? 0,
+            conceitoCapesMestrado: dados.conceitoCapesMestrado ?? 0,
+          },
+        })) as { resultado: { etapa: "I" | "II"; aprovado: boolean | null; nota: number } }
+        resultadoEtapaI = etapaI.resultado
+        if (etapaI.resultado.aprovado === false) {
+          toast.error(mensagemResultado(etapaI.resultado))
+          navigate("/dashboard")
+          return
+        }
+      }
+
+      if (etapaIIAlterada && typeof dados.notaAnteprojeto === "number" && !Number.isNaN(dados.notaAnteprojeto)) {
         const etapaII = (await updateNotaEtapaIIMutation.mutateAsync({
           id,
           body: { notaAnteprojeto: dados.notaAnteprojeto },
         })) as { resultado: { etapa: "I" | "II"; aprovado: boolean | null; nota: number } }
         toast.success(mensagemResultado(etapaII.resultado))
-      } else {
-        toast.success(mensagemResultado(etapaI.resultado))
+      } else if (resultadoEtapaI) {
+        toast.success(mensagemResultado(resultadoEtapaI))
+      } else if (dadosAlterados) {
+        toast.success("Dados do candidato atualizados com sucesso")
       }
       navigate("/dashboard")
     } catch (error) {

@@ -281,6 +281,36 @@ export const candidatoRoutes = new Hono<{ Variables: AppVariables }>()
   )
 
   .patch(
+    "/mestrado/:id/dados-candidatos",
+    checkRole(["ADMIN", "TEACHER"]),
+    zValidator("param", candidatoIdParamsSchema),
+    zValidator("json", updateCandidatoMestradoSchema),
+    async (c) => {
+      const { id } = c.req.valid("param");
+      const body = c.req.valid("json");
+      const result = await service.updateCandidatoMestrado(c, id, body);
+      if (!result.ok) throw new AppError(500, "Erro ao atualizar dados do candidato");
+      if (!result.data) throw new AppError(404, "Candidato não encontrado");
+      return c.json(result.data);
+    },
+  )
+
+  .patch(
+    "/doutorado/:id/dados-candidatos",
+    checkRole(["ADMIN", "TEACHER"]),
+    zValidator("param", candidatoIdParamsSchema),
+    zValidator("json", updateCandidatoDoutoradoSchema),
+    async (c) => {
+      const { id } = c.req.valid("param");
+      const body = c.req.valid("json");
+      const result = await service.updateCandidatoDoutorado(c, id, body);
+      if (!result.ok) throw new AppError(500, "Erro ao atualizar dados do candidato");
+      if (!result.data) throw new AppError(404, "Candidato não encontrado");
+      return c.json(result.data);
+    },
+  )
+
+  .patch(
     "/mestrado/:id/nota",
     checkRole(["ADMIN", "TEACHER"]),
     zValidator("param", candidatoIdParamsSchema),

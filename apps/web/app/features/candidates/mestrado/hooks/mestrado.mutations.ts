@@ -36,7 +36,7 @@ export const useUpdateCandidatoMestrado = () => {
       id: string | number
       body: UpdateCandidatoMestradoInput
     }) => {
-      const response = await apiClient.candidato.mestrado[":id"].$patch({
+      const response = await apiClient.candidato.mestrado[":id"]["dados-candidatos"].$patch({
         param: { id: String(data.id) },
         json: data.body,
       })

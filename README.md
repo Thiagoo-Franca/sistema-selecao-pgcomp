@@ -217,6 +217,8 @@ As colunas devem estar nesta ordem:
 
 O parser reconhece células `=HYPERLINK("URL"; "texto")` ou `=HYPERLINK("URL", "texto")`, aceita vírgula ou ponto em números e ignora linhas vazias. Linhas com mais de 26 colunas são rejeitadas.
 
+Todo candidato importado entra com `tipoAluno = "regular"`, porque a planilha atual só traz alunos regulares. O formato da linha do aluno especial ainda será definido; até lá, o tipo pode ser alterado pela rota de edição do candidato (`"regular"` ou `"especial"`).
+
 ## Regras de domínio
 
 ### Notas

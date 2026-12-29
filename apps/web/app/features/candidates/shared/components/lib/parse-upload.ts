@@ -1,7 +1,11 @@
-import { AREAPGCOMP, AREAS } from "@tcc/shared"
+import { AREAPGCOMP, AREAS, type TipoAluno } from "@tcc/shared"
 import type { UploadCandidatosDoutoradoInput, UploadCandidatosMestradoInput } from "@tcc/server"
 
 const BOOLEANOS = ["homologa", "especiais", "cotas", "supra"] as const
+
+// A planilha atual só traz alunos regulares. Quando o formato do aluno especial for definido,
+// o tipo passa a vir da própria linha.
+const TIPO_ALUNO_PADRAO: TipoAluno = "regular"
 
 const COLUNAS_DOUTORADO = [
   "nomeAvaliador1",
@@ -229,6 +233,7 @@ export function parseCandidatosMestrado(text: string): UploadCandidatosMestradoI
       const numeroLinha = idx + 1
       candidatos.push({
         ...candidato,
+        tipoAluno: TIPO_ALUNO_PADRAO,
         nome: obrigatorio(candidato.nome, "nome", numeroLinha),
         primeiraAreaPreferencia: paraOpcao(
           candidato.primeiraAreaPreferencia,
@@ -316,6 +321,7 @@ export function parseCandidatosDoutorado(text: string): UploadCandidatosDoutorad
       } = candidato
       candidatos.push({
         ...dadosCandidato,
+        tipoAluno: TIPO_ALUNO_PADRAO,
         nome: obrigatorio(candidato.nome, "nome", numeroLinha),
         historicoMestradoLink: obrigatorio(
           candidato.historicoMestradoLink,

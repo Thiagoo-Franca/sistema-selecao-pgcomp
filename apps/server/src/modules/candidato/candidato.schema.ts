@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { AREAPGCOMP, AREAS, GRU_STATUS, ISENCAO_STATUS } from "@tcc/shared";
+import {
+  AREAPGCOMP,
+  AREAS,
+  GRU_STATUS,
+  ISENCAO_STATUS,
+  TIPO_ALUNO,
+} from "@tcc/shared";
 import { createSortBySchema } from "../../lib/pagination.js";
 
 const areaEnum = z.enum(AREAS);
@@ -28,6 +34,7 @@ const updateCandidatoMestradoSchema = z.object({
   especiais: z.boolean().optional(),
   cotas: z.boolean().optional(),
   supra: z.boolean().optional(),
+  tipoAluno: z.enum(TIPO_ALUNO).optional(),
 });
 
 export { updateCandidatoMestradoSchema };
@@ -52,6 +59,7 @@ export const updateCandidatoDoutoradoSchema = z.object({
   especiais: z.boolean().optional(),
   cotas: z.boolean().optional(),
   supra: z.boolean().optional(),
+  tipoAluno: z.enum(TIPO_ALUNO).optional(),
   areaPgcomp: z.enum(AREAPGCOMP).optional(),
   orientadorMestrado: z.string().optional(),
   primeiraOpcaoOrientador: z.string().optional(),

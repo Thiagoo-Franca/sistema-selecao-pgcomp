@@ -1,4 +1,4 @@
-import { AREAPGCOMP, AREAS, GRU_STATUS } from "@tcc/shared";
+import { AREAPGCOMP, AREAS, GRU_STATUS, TIPO_ALUNO } from "@tcc/shared";
 import { relations, sql } from "drizzle-orm";
 import {
   boolean,
@@ -24,6 +24,8 @@ export const gruStatusEnum = pgEnum("gru_status", GRU_STATUS);
 
 export const areaPgcompEnum = pgEnum("area_pgcomp", AREAPGCOMP);
 export type AreaPgcomp = (typeof areaPgcompEnum.enumValues)[number];
+
+export const tipoAlunoEnum = pgEnum("tipo_aluno", TIPO_ALUNO);
 
 export const NotaMestrado = pgTable("nota_mestrado", {
   id: serial("id").primaryKey(),
@@ -150,6 +152,9 @@ const candidatoBaseColumns = {
   especiais: boolean("especiais"),
   cotas: boolean("cotas"),
   supra: boolean("supra"),
+
+  // A planilha do SIGAA só traz alunos regulares; o formato do aluno especial ainda será definido.
+  tipoAluno: tipoAlunoEnum("tipo_aluno").notNull().default("regular"),
 
   avaliadorId: uuid("avaliador_id").references(() => Users.id, {
     onDelete: "set null",

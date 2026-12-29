@@ -78,6 +78,13 @@
       "when": 1797035357624,
       "tag": "0010_move_stage_approval_to_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797035357625,
+      "tag": "0011_add_tipo_aluno",
+      "breakpoints": true
     }
   ]
 }

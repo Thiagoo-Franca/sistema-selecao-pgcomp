@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu"
 import { useQueryClient } from "@tanstack/react-query"
-import { LogOut, Menu, MessageSquare, User, Users, X } from "lucide-react"
+import { LogOut, MessageSquare, User, Users } from "lucide-react"
 import { useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { match } from "ts-pattern"
@@ -109,14 +109,8 @@ export default function HeaderActions() {
             className="h-11 w-11 rounded-full p-0 active:bg-muted data-[state=open]:bg-muted md:h-9 md:w-auto md:gap-2 md:pl-1 md:pr-3 md:hover:bg-muted"
             aria-label={`Menu do usuário: ${user.nome}`}
           >
-            {/* Mobile: ícone que acompanha o estado real do menu */}
-            <span className="md:hidden">
-              {open ? (
-                <X className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Menu className="h-5 w-5" aria-hidden="true" />
-              )}
-            </span>
+            {/* Mobile: ícone do usuário */}
+            <User className="h-5 w-5 md:hidden" aria-hidden="true" />
 
             {/* Desktop: avatar e nome */}
             <span className="hidden items-center gap-2 md:flex">

@@ -43,16 +43,16 @@ export function HomeTableCandidatos({
   const isDoutorado = type === "doutorado"
   const labels = isDoutorado ? LABELS_DOUTORADO : LABELS
   const gridCols = isDoutorado
-    ? "grid-cols-[minmax(0,1.4fr)_5.5rem_minmax(0,1.3fr)_3.25rem_minmax(0,0.7fr)_minmax(0,0.85fr)_minmax(0,0.85fr)] md:grid-cols-[14rem_7rem_15rem_6rem_14rem_16rem_16rem]"
-    : "grid-cols-[minmax(0,1.4fr)_5.5rem_minmax(0,1.3fr)_3.25rem_minmax(0,0.65fr)_minmax(0,0.65fr)_minmax(0,0.85fr)_minmax(0,0.85fr)] md:grid-cols-[14rem_7rem_15rem_6rem_7rem_7rem_16rem_16rem]"
-  const desktopWidth = isDoutorado ? "md:w-[92rem] md:min-w-[92rem]" : "md:w-[92rem] md:min-w-[92rem]"
+    ? "grid-cols-[14rem_7rem_15rem_6rem_14rem_16rem_16rem]"
+    : "grid-cols-[14rem_7rem_15rem_6rem_7rem_7rem_16rem_16rem]"
+  const tableWidth = "w-[92rem] min-w-[92rem]"
 
   return (
     <div className="relative w-full min-w-0">
       <div className="w-full overflow-x-auto md:pb-2">
-        <div className={`flex w-full min-w-0 flex-col gap-2 ${desktopWidth}`}>
+        <div className={`flex flex-col gap-2 ${tableWidth}`}>
           <div
-            className={`grid w-full min-w-0 ${gridCols} gap-2 px-2 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground md:gap-3 md:px-4 md:py-3`}
+            className={`grid w-full ${gridCols} gap-3 px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground`}
           >
             {labels.map((label) => (
               <div
@@ -79,7 +79,7 @@ export function HomeTableCandidatos({
             {data?.length > 0 ? (
               data.map((candidato: CandidatoHome) => (
             <div
-              className={`grid w-full min-w-0 cursor-pointer ${gridCols} gap-2 rounded-lg border border-transparent bg-white px-2 py-3 text-sm shadow-sm transition-all hover:border-blue-200 hover:shadow-md md:gap-3 md:px-4`}
+              className={`grid w-full cursor-pointer ${gridCols} gap-3 rounded-lg border border-transparent bg-white px-4 py-3 text-sm shadow-sm transition-all hover:border-blue-200 hover:shadow-md`}
               key={candidato.id}
               onClick={() => navigate(`/${candidato.tipo?.toLocaleLowerCase()}/${candidato.id}`)}
             >

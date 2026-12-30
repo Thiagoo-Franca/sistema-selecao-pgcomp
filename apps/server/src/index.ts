@@ -9,6 +9,7 @@ import { feedbackRoutes } from "./modules/feedback/index.js";
 import { usuarioRoutes } from "./modules/usuario/index.js";
 import { type AppVariables } from "./types.js";
 import { candidatoRoutes } from "./modules/candidato/index.js";
+import { entrevistaRoutes } from "./modules/entrevista/index.js";
 
 export const app = (
   depsMiddleware: MiddlewareHandler<{ Variables: AppVariables }>,
@@ -34,6 +35,7 @@ export const app = (
     .use("*", appJwt({ secret: JWT_SECRET }))
     .route("/auth", authRoutes)
     .route("/candidato", candidatoRoutes)
+    .route("/entrevista", entrevistaRoutes)
     .route("/feedback", feedbackRoutes)
     .route("/usuario", usuarioRoutes)
     .notFound((c) => {

@@ -2,14 +2,17 @@ import { AREAPGCOMP, AREAS, GRU_STATUS, TIPO_ALUNO } from "@tcc/shared";
 import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  date,
   index,
   integer,
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   serial,
   text,
   timestamp,
+  time,
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -252,6 +255,57 @@ export const Users = pgTable("usuario", {
 export type InsertUser = typeof Users.$inferInsert;
 export type SelectUser = typeof Users.$inferSelect;
 
+export const Entrevistas = pgTable(
+  "entrevista",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    data: date("data").notNull(),
+    horario: time("horario").notNull(),
+    grupo: integer("grupo").notNull(),
+    area: areaEnum("area").notNull(),
+    link: text("link").notNull(),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => Users.id, { onDelete: "restrict" }),
+    updatedBy: uuid("updated_by")
+      .notNull()
+      .references(() => Users.id, { onDelete: "restrict" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at")
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    index("entrevista_data_idx").on(table.data),
+    index("entrevista_area_idx").on(table.area),
+  ],
+).enableRLS();
+export type InsertEntrevista = typeof Entrevistas.$inferInsert;
+export type SelectEntrevista = typeof Entrevistas.$inferSelect;
+
+export const EntrevistaResponsavel = pgTable(
+  "entrevista_responsavel",
+  {
+    entrevistaId: uuid("entrevista_id")
+      .notNull()
+      .references(() => Entrevistas.id, { onDelete: "cascade" }),
+    usuarioId: uuid("usuario_id")
+      .notNull()
+      .references(() => Users.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.entrevistaId, table.usuarioId],
+      name: "entrevista_responsavel_pk",
+    }),
+  ],
+).enableRLS();
+export type InsertEntrevistaResponsavel =
+  typeof EntrevistaResponsavel.$inferInsert;
+export type SelectEntrevistaResponsavel =
+  typeof EntrevistaResponsavel.$inferSelect;
+
 export const resetPasswords = pgTable("reset_password", {
   id: serial("id").primaryKey(),
   userId: uuid("user_id")
@@ -351,6 +405,34 @@ export type InsertFeatureRequestVote = typeof featureRequestVotes.$inferInsert;
 export type SelectFeatureRequestVote = typeof featureRequestVotes.$inferSelect;
 
 // === DEFINIÇÃO DAS RELAÇÕES ===
+
+export const entrevistasRelations = relations(Entrevistas, ({ one, many }) => ({
+  createdByUser: one(Users, {
+    fields: [Entrevistas.createdBy],
+    references: [Users.id],
+    relationName: "entrevista_created_by",
+  }),
+  updatedByUser: one(Users, {
+    fields: [Entrevistas.updatedBy],
+    references: [Users.id],
+    relationName: "entrevista_updated_by",
+  }),
+  responsaveis: many(EntrevistaResponsavel),
+}));
+
+export const entrevistaResponsavelRelations = relations(
+  EntrevistaResponsavel,
+  ({ one }) => ({
+    entrevista: one(Entrevistas, {
+      fields: [EntrevistaResponsavel.entrevistaId],
+      references: [Entrevistas.id],
+    }),
+    usuario: one(Users, {
+      fields: [EntrevistaResponsavel.usuarioId],
+      references: [Users.id],
+    }),
+  }),
+);
 
 export const resetPasswordsRelations = relations(resetPasswords, ({ one }) => ({
   usuario: one(Users, {

@@ -21,8 +21,20 @@ export const entrevistaRoutes = new Hono<{ Variables: AppVariables }>()
       if (!result.ok) {
         throw match(result.error)
           .with(
+            { type: "entrevista_not_found" },
+            () => new AppError(404, "Entrevista não encontrada"),
+          )
+          .with(
             { type: "responsavel_not_found" },
             () => new AppError(404, "Responsável da entrevista não encontrado"),
+          )
+          .with(
+            { type: "not_authorized" },
+            () =>
+              new AppError(
+                403,
+                "Usuário não autorizado",
+              ),
           )
           .with(
             { type: "database_error" },
@@ -37,6 +49,18 @@ export const entrevistaRoutes = new Hono<{ Variables: AppVariables }>()
     const result = await service.getEntrevistas(c);
     if (!result.ok) {
       throw match(result.error)
+        .with(
+          { type: "entrevista_not_found" },
+          () => new AppError(404, "Entrevista não encontrada"),
+        )
+        .with(
+          { type: "responsavel_not_found" },
+          () => new AppError(404, "Responsável da entrevista não encontrado"),
+        )
+        .with(
+          { type: "not_authorized" },
+          () => new AppError(403, "Usuário não autorizado"),
+        )
         .with(
           { type: "database_error" },
           () => new AppError(500, "Erro ao buscar entrevistas"),
@@ -54,6 +78,14 @@ export const entrevistaRoutes = new Hono<{ Variables: AppVariables }>()
       const result = await service.getEntrevistaById(c, id);
       if (!result.ok) {
         throw match(result.error)
+          .with(
+            { type: "responsavel_not_found" },
+            () => new AppError(404, "Responsável da entrevista não encontrado"),
+          )
+          .with(
+            { type: "not_authorized" },
+            () => new AppError(403, "Usuário não autorizado"),
+          )
           .with(
             { type: "entrevista_not_found" },
             () => new AppError(404, "Entrevista não encontrada"),
@@ -126,6 +158,10 @@ export const entrevistaRoutes = new Hono<{ Variables: AppVariables }>()
                 403,
                 "Usuário não autorizado a excluir esta entrevista",
               ),
+          )
+          .with(
+            { type: "responsavel_not_found" },
+            () => new AppError(404, "Responsável da entrevista não encontrado"),
           )
           .with(
             { type: "database_error" },

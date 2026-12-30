@@ -7,7 +7,10 @@ const dataSchema = z
 
 const horarioSchema = z
   .string()
-  .regex(/^\d{2}:\d{2}(:\d{2})?$/, "Horário inválido");
+  .regex(/^\d{2}:\d{2}(:\d{2})?$/, "Horário inválido")
+  .transform((horario) =>
+    horario.length === 5 ? `${horario}:00` : horario,
+  );
 
 const responsaveisSchema = z
   .array(z.string().uuid("Responsável inválido"))

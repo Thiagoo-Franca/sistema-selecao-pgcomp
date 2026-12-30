@@ -13,6 +13,33 @@ export interface UpdateEntrevistaData {
   responsaveis?: string[]
 }
 
+export interface CreateEntrevistaData {
+  data: string
+  horario: string
+  grupo: number
+  area: "CVIS" | "CD" | "ICOT" | "SIBW" | "IEDU" | "ES" | "RCSD" | "SCTR" | "SSEG"
+  link: string
+  responsaveis: string[]
+}
+
+export function useCreateEntrevista() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (data: CreateEntrevistaData) => {
+      const response = await apiClient.entrevista.$post({ json: data })
+      return rpcReturn(response)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["entrevistas"] })
+      toast.success("Entrevista agendada com sucesso")
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Erro ao agendar entrevista")
+    },
+  })
+}
+
 export function useUpdateEntrevista() {
   const queryClient = useQueryClient()
 

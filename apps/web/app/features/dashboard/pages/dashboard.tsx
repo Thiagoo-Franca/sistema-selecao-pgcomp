@@ -11,6 +11,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs"
 import { useUser } from "@/features/auth"
 import { Funnel } from "lucide-react"
 import type { Route } from "./+types/dashboard"
+import { AgendarEntrevistaDialog } from "@/features/entrevistas/components/agendar-entrevista-dialog"
 
 const FILTER_TABS = [
   { value: "todos", label: "Todos" },
@@ -164,7 +165,10 @@ export default function Home() {
         <div className="flex w-full flex-col items-center gap-2 self-stretch md:flex-row md:gap-4">
           <SearchBar searchQuery={searchQuery} setSearchQuery={handleSearchChange} />
         </div>
-        {!!isAdmin && <UploadCandidatos />}
+        <div className="flex w-full flex-col items-center gap-2 sm:flex-row sm:justify-end md:w-auto">
+          {!!isAdmin && <UploadCandidatos />}
+          <AgendarEntrevistaDialog />
+        </div>
       </div>
 
       <Tabs value={filterTab} onValueChange={(value) => setFilterTab(value as (typeof FILTER_TABS)[number]["value"])} className="mb-4">

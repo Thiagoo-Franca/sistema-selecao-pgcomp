@@ -9,7 +9,7 @@ describe("entrevista schemas", () => {
     const id = "550e8400-e29b-41d4-a716-446655440000";
     const result = createEntrevistaSchema.parse({
       data: "2026-02-10",
-      horario: "09:30:00",
+      horario: "09:30",
       grupo: "2",
       area: "CD",
       link: "https://meet.google.com/abc-defg-hij",
@@ -43,6 +43,20 @@ describe("entrevista schemas", () => {
         updated_by: "550e8400-e29b-41d4-a716-446655440000",
       }),
     ).toThrow();
+  });
+
+  it("rejeita horários fora do formato ou intervalo brasileiro", () => {
+    for (const horario of ["9:30", "24:00", "23:60", "09:30:00", "ab:cd"]) {
+      expect(() =>
+        createEntrevistaSchema.parse({
+          data: "2026-02-10",
+          horario,
+          grupo: 1,
+          area: "CD",
+          link: "https://meet.google.com/abc-defg-hij",
+        }),
+      ).toThrow();
+    }
   });
 
   it("rejeita link inválido e área fora do enum", () => {

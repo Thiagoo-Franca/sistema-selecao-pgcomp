@@ -5,6 +5,7 @@ import { EntrevistasTable } from "../components/entrevistas-table"
 import { Skeleton } from "@/shared/ui/skeleton"
 import { useState } from "react"
 import { EntrevistaDetailsDialog } from "../components/entrevista-details-dialog"
+import { AgendarEntrevistaDialog } from "../components/agendar-entrevista-dialog"
 import type { Entrevista } from "../components/entrevistas-table"
 
 export const meta: Route.MetaFunction = () => [
@@ -23,11 +24,14 @@ export default function EntrevistasPage() {
 
   return (
     <div className="min-w-0">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-neutral-900">Entrevistas</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Consulte os horários e responsáveis pelas entrevistas.
-        </p>
+      <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-neutral-900">Entrevistas</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Consulte os horários e responsáveis pelas entrevistas.
+          </p>
+        </div>
+        <AgendarEntrevistaDialog />
       </div>
 
       {entrevistasQuery.isPending && !entrevistasQuery.data ? (

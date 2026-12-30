@@ -7,7 +7,10 @@ const dataSchema = z
 
 const horarioSchema = z
   .string()
-  .regex(/^\d{2}:\d{2}(:\d{2})?$/, "Horário inválido")
+  .regex(
+    /^([01]\d|2[0-3]):[0-5]\d$/,
+    "Hora deve estar no formato HH:mm, entre 00:00 e 23:59",
+  )
   .transform((horario) =>
     horario.length === 5 ? `${horario}:00` : horario,
   );

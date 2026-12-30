@@ -63,7 +63,7 @@ export function UploadCandidatos() {
 
   return (
     <div
-      className={`flex w-full ${file ? "" : "max-w-md"} flex-row items-center justify-center gap-2 md:justify-end`}
+      className={`flex w-full ${file ? "" : "max-w-md"} flex-row items-center justify-center gap-2 sm:w-[300px] sm:max-w-[300px] md:justify-end`}
     >
       <Dialog
         open={modalOpen}
@@ -73,7 +73,7 @@ export function UploadCandidatos() {
           if (!open) reset()
         }}
       >
-        <DialogTrigger className="w-full max-w-sm rounded-md bg-gradient-to-r from-blue-500 to-indigo-500 p-2 text-sm text-white hover:from-blue-600 hover:to-indigo-600 sm:max-w-[300px] md:px-4 md:py-2 md:text-base">
+        <DialogTrigger className="h-9 w-full rounded-md bg-gradient-to-r from-blue-500 to-indigo-500 px-4 py-2 text-sm text-white hover:from-blue-600 hover:to-indigo-600 sm:max-w-[300px]">
           Adicionar candidatos
         </DialogTrigger>
 

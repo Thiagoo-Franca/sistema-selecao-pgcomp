@@ -1,5 +1,6 @@
 import { AREAS, AREA_LABEL } from "@tcc/shared"
 import { useEffect, useState } from "react"
+import { toast } from "sonner"
 
 import { useUser } from "@/features/auth"
 import { useTeachers } from "@/features/users/hooks"
@@ -42,6 +43,12 @@ function formatDateTime(value: string) {
     dateStyle: "short",
     timeStyle: "short",
   }).format(date)
+}
+
+function formatHoraInput(value: string) {
+  const numeros = value.replace(/\D/g, "").slice(0, 4)
+  if (numeros.length <= 2) return numeros
+  return `${numeros.slice(0, 2)}:${numeros.slice(2)}`
 }
 
 export function EntrevistaDetailsDialog({
@@ -99,6 +106,11 @@ export function EntrevistaDetailsDialog({
   }
 
   const handleSave = () => {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(horario)) {
+      toast.error("Hora deve estar no formato HH:mm, entre 00:00 e 23:59")
+      return
+    }
+
     updateMutation.mutate(
       {
         id: entrevista.id,
@@ -165,7 +177,14 @@ export function EntrevistaDetailsDialog({
           <div className="space-y-2">
             <Label>Hora</Label>
             {isEditing ? (
-              <Input type="time" value={horario} onChange={(event) => setHorario(event.target.value)} />
+              <Input
+                type="text"
+                inputMode="numeric"
+                maxLength={5}
+                placeholder="Ex: 16:45"
+                value={horario}
+                onChange={(event) => setHorario(formatHoraInput(event.target.value))}
+              />
             ) : (
               <p className="text-sm">{entrevista.horario.slice(0, 5)}</p>
             )}
@@ -256,7 +275,12 @@ export function EntrevistaDetailsDialog({
               <Button type="button" variant="outline" onClick={handleCancel}>
                 Cancelar
               </Button>
-              <Button type="button" onClick={handleSave} disabled={updateMutation.isPending}>
+              <Button
+                type="button"
+                onClick={handleSave}
+                disabled={updateMutation.isPending}
+                className="bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700"
+              >
                 {updateMutation.isPending ? "Salvando..." : "Salvar"}
               </Button>
             </>

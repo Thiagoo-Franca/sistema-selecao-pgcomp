@@ -13,10 +13,17 @@ export interface Entrevista {
     nome: string
     email: string
   }>
+  createdBy: string
+  updatedBy: string
+  createdByUser: { id: string; nome: string; email: string } | null
+  updatedByUser: { id: string; nome: string; email: string } | null
+  createdAt: string
+  updatedAt: string
 }
 
 interface EntrevistasTableProps {
   entrevistas: Entrevista[]
+  onSelect: (entrevista: Entrevista) => void
 }
 
 function formatDate(value: string) {
@@ -28,7 +35,7 @@ function formatTime(value: string) {
   return value.slice(0, 5)
 }
 
-export function EntrevistasTable({ entrevistas }: EntrevistasTableProps) {
+export function EntrevistasTable({ entrevistas, onSelect }: EntrevistasTableProps) {
   const gridCols =
     "grid-cols-[minmax(8rem,1.35fr)_minmax(10rem,1.45fr)_7rem_5.5rem_5.5rem_minmax(12rem,1fr)] md:grid-cols-[14rem_18rem_8rem_7rem_7rem_18rem]"
 
@@ -51,13 +58,15 @@ export function EntrevistasTable({ entrevistas }: EntrevistasTableProps) {
             {entrevistas.map((entrevista) => (
               <div
                 key={entrevista.id}
-                className={`grid w-full min-w-0 ${gridCols} gap-3 rounded-lg border border-transparent bg-white px-2 py-3 text-sm shadow-sm transition-all hover:border-blue-200 hover:shadow-md md:px-4`}
+                onClick={() => onSelect(entrevista)}
+                className={`grid w-full min-w-0 cursor-pointer ${gridCols} gap-3 rounded-lg border border-transparent bg-white px-2 py-3 text-sm shadow-sm transition-all hover:border-blue-200 hover:shadow-md md:px-4`}
               >
                 <div className="col-span-1 flex min-w-0 items-center">
                   <a
                     href={entrevista.link}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(event) => event.stopPropagation()}
                     className="inline-flex max-w-full items-center gap-1.5 font-semibold text-blue-600 hover:text-blue-700 hover:underline"
                   >
                     <span className="truncate">Acessar entrevista</span>

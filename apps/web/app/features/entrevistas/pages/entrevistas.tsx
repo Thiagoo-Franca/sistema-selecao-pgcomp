@@ -3,6 +3,9 @@ import type { Route } from "./+types/entrevistas"
 import { useEntrevistas } from "../hooks/entrevistas.queries"
 import { EntrevistasTable } from "../components/entrevistas-table"
 import { Skeleton } from "@/shared/ui/skeleton"
+import { useState } from "react"
+import { EntrevistaDetailsDialog } from "../components/entrevista-details-dialog"
+import type { Entrevista } from "../components/entrevistas-table"
 
 export const meta: Route.MetaFunction = () => [
   { title: "SISSEL - Entrevistas" },
@@ -10,6 +13,13 @@ export const meta: Route.MetaFunction = () => [
 
 export default function EntrevistasPage() {
   const entrevistasQuery = useEntrevistas()
+  const [selectedEntrevista, setSelectedEntrevista] = useState<Entrevista | null>(null)
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+
+  const handleSelect = (entrevista: Entrevista) => {
+    setSelectedEntrevista(entrevista)
+    setIsDialogOpen(true)
+  }
 
   return (
     <div className="min-w-0">
@@ -43,8 +53,17 @@ export default function EntrevistasPage() {
       ) : null}
 
       {entrevistasQuery.isSuccess && entrevistasQuery.data.length > 0 ? (
-        <EntrevistasTable entrevistas={entrevistasQuery.data} />
+        <EntrevistasTable
+          entrevistas={entrevistasQuery.data}
+          onSelect={handleSelect}
+        />
       ) : null}
+
+      <EntrevistaDetailsDialog
+        entrevista={selectedEntrevista}
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+      />
     </div>
   )
 }

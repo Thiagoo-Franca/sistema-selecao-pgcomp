@@ -32,6 +32,8 @@ export interface EntrevistaPublica {
   link: SelectEntrevista["link"];
   createdBy: SelectEntrevista["createdBy"];
   updatedBy: SelectEntrevista["updatedBy"];
+  createdByUser: EntrevistaResponsavelPublico | null;
+  updatedByUser: EntrevistaResponsavelPublico | null;
   createdAt: SelectEntrevista["createdAt"];
   updatedAt: SelectEntrevista["updatedAt"];
   responsaveis: EntrevistaResponsavelPublico[];
@@ -94,11 +96,38 @@ const buscarResponsaveis = async (
   return mapa;
 };
 
+const buscarUsuariosDaEntrevista = async (
+  dbInstance: Database,
+  entrevistas: SelectEntrevista[],
+): Promise<Map<string, EntrevistaResponsavelPublico>> => {
+  const usuarioIds = [...new Set(
+    entrevistas.flatMap((entrevista) => [
+      entrevista.createdBy,
+      entrevista.updatedBy,
+    ]),
+  )];
+  const mapa = new Map<string, EntrevistaResponsavelPublico>();
+  if (usuarioIds.length === 0) return mapa;
+
+  const usuarios = await dbInstance
+    .select({ id: Users.id, nome: Users.nome, email: Users.email })
+    .from(Users)
+    .where(inArray(Users.id, usuarioIds));
+
+  for (const usuario of usuarios) {
+    mapa.set(usuario.id, usuario);
+  }
+  return mapa;
+};
+
 const montarEntrevistaPublica = (
   entrevista: SelectEntrevista,
   responsaveis: EntrevistaResponsavelPublico[],
+  usuarios: Map<string, EntrevistaResponsavelPublico>,
 ): EntrevistaPublica => ({
   ...entrevista,
+  createdByUser: usuarios.get(entrevista.createdBy) ?? null,
+  updatedByUser: usuarios.get(entrevista.updatedBy) ?? null,
   responsaveis,
 });
 
@@ -144,10 +173,12 @@ export const createEntrevista = async (
       dbInstance,
       [entrevista.id],
     );
+    const usuarios = await buscarUsuariosDaEntrevista(dbInstance, [entrevista]);
     return ok(
       montarEntrevistaPublica(
         entrevista,
         responsaveis.get(entrevista.id) ?? [],
+        usuarios,
       ),
     );
   } catch (error) {
@@ -170,12 +201,14 @@ export const getEntrevistas = async (
       dbInstance,
       entrevistas.map((entrevista) => entrevista.id),
     );
+    const usuarios = await buscarUsuariosDaEntrevista(dbInstance, entrevistas);
 
     return ok(
       entrevistas.map((entrevista) =>
         montarEntrevistaPublica(
           entrevista,
           responsaveis.get(entrevista.id) ?? [],
+          usuarios,
         ),
       ),
     );
@@ -201,10 +234,12 @@ export const getEntrevistaById = async (
     if (!entrevista) return err({ type: "entrevista_not_found" });
 
     const responsaveis = await buscarResponsaveis(dbInstance, [id]);
+    const usuarios = await buscarUsuariosDaEntrevista(dbInstance, [entrevista]);
     return ok(
       montarEntrevistaPublica(
         entrevista,
         responsaveis.get(id) ?? [],
+        usuarios,
       ),
     );
   } catch (error) {
@@ -286,10 +321,12 @@ export const updateEntrevista = async (
     });
 
     const responsaveis = await buscarResponsaveis(dbInstance, [id]);
+    const usuarios = await buscarUsuariosDaEntrevista(dbInstance, [entrevistaAtualizada]);
     return ok(
       montarEntrevistaPublica(
         entrevistaAtualizada,
         responsaveis.get(id) ?? [],
+        usuarios,
       ),
     );
   } catch (error) {

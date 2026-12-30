@@ -1,4 +1,4 @@
-import { BookOpen, GraduationCap, User, Users } from "lucide-react"
+import { BookOpen, GraduationCap, User, Users, Video } from "lucide-react"
 import { Link, useLocation, useSearchParams } from "react-router"
 
 import { useUser } from "@/features/auth"
@@ -63,7 +63,7 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {TABS.filter((tab) => !tab.onlyAdmin || isAdmin).map((tab) => {
+              {TABS.filter((tab) => !tab.onlyAdmin).map((tab) => {
                 const Icon = TAB_ICONS[tab.value]
                 const isActive = isDashboard && currentTab === tab.value
 
@@ -81,6 +81,38 @@ export function AppSidebar() {
                   </SidebarMenuItem>
                 )
               })}
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={location.pathname === "/entrevistas"}
+                  tooltip="Entrevistas"
+                >
+                  <Link
+                    to="/entrevistas"
+                    onClick={() => setOpenMobile(false)}
+                  >
+                    <Video />
+                    <span>Entrevistas</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              {isAdmin && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={isDashboard && currentTab === "professores"}
+                    tooltip="Professores"
+                  >
+                    <Link
+                      to="/dashboard?activeTab=professores"
+                      onClick={() => setOpenMobile(false)}
+                    >
+                      <Users />
+                      <span>Professores</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

@@ -7,6 +7,7 @@ export default [
   // Layout for authenticated routes
   layout("shared/components/layout/appLayout.tsx", [
     route("dashboard", "features/dashboard/pages/dashboard.tsx"),
+    route("entrevistas", "features/entrevistas/pages/entrevistas.tsx"),
     route("mestrado/:id", "features/candidates/mestrado/pages/mestrado.$id.tsx"),
     route("doutorado/:id", "features/candidates/doutorado/pages/doutorado.$id.tsx"),
     route("profile", "features/profile/pages/profile.tsx"),
